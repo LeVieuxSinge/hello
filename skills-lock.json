@@ -1,0 +1,117 @@
+{
+  "skills": {
+    "nuxt": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "e5a8ab37c060456a4922dcce4b0e76a08ea32f479dcaf177f9139b4720182353",
+      "skillPath": "skills/nuxt/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "nuxt-better-auth": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "c607dde4220f0c7a8c221b2999e69338a3bf37b4fec613f3b7c6914027841177",
+      "skillPath": "skills/nuxt-better-auth/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "nuxt-i18n": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "9793aaf78a1c5e03a73cb9ba89026920515a538fe3cb049b07823ca8b49ed0cf",
+      "skillPath": "skills/nuxt-i18n/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "nuxt-seo": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "9c765ce6c1fafa93955a8f39541a7954143dcf5118a4727e0dab48843c72ebb8",
+      "skillPath": "skills/nuxt-seo/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "nuxt-ui": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "e234427f27dbd30210d55d0fa55c8f713207c1dc4f919830c18ede665828c3bd",
+      "skillPath": "skills/nuxt-ui/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "nuxt-users": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "32758d89e7df5438760e7b340c3e62b525ad2077c4de2fec20d3381f91c15507",
+      "skillPath": "skills/nuxt-users/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "pinia": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "78c3289d16c646eccc1d404cd3c2b04101715080e77d13b6910130b5fa10e20d",
+      "skillPath": "skills/pinia/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "reka-ui": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "02e2093819db111d3d87508aec62163b5fa51445dd1c8fd25a0ef62e1346d053",
+      "skillPath": "skills/reka-ui/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "vite": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "2bb086639544a42e1a65d75c574b9771e74b6d0d722e069138aa225d747ce857",
+      "skillPath": "skills/vite/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "vitest": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "9a32ac49e9abcbbf756293c47f6f75716a832b2dfd681b0bf3f44d3ed9d8629a",
+      "skillPath": "skills/vitest/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "vue": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "5133e6157dbc1a81078161932924f96dbad0213108f3b311ceb449c1efb95018",
+      "skillPath": "skills/vue/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "vue-best-practices": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "5aa4899782d76e4672d82ae6f6a6407e796ce76d19af5e3705268a6c64e50ffb",
+      "skillPath": "skills/vue-best-practices/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "vue-debug-guides": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "ede183882859cc9abf9425590a8adc66823879dd70484d0ea197cfcf6b3fbba4",
+      "skillPath": "skills/vue-debug-guides/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "vue-router-best-practices": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "c3a828b0863cc153d89ca2a17ccfe34599a4a5a29ffb900504b268f1f57c3e33",
+      "skillPath": "skills/vue-router-best-practices/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "vue-testing-best-practices": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "ab9d620eae146fe98403d9b4f26de04b7c4b4c5a18876c52e9570e6641cfe4aa",
+      "skillPath": "skills/vue-testing-best-practices/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "vueuse-functions": {
+      "commit": "e2f7f8ce776e1c6af89178d7d259ee2e3e5fda0d",
+      "computedHash": "360069ca3886cce547129e45eaf9a57ac566a09f2f82a02228536e682b5bc900",
+      "skillPath": "skills/vueuse-functions/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
