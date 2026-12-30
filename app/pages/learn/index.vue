@@ -14,16 +14,16 @@ const rules = computed(() => route.query.tab === "rules");
             title="Learn"
             subtitle="Mandarin · Beginner"
         />
-        <div class="between mb-5 flex-wrap">
-            <div class="actions">
+        <div class="flex items-center justify-between gap-2.5 mb-5 flex-wrap">
+            <div class="flex flex-wrap items-center gap-3">
                 <UButton
-                    :class="rules ? 'text-action' : 'action-soft'"
+                    :variant="rules ? 'ghost' : 'soft'"
                     to="/learn"
                 >
                     Course
                 </UButton>
                 <UButton
-                    :class="rules ? 'action-soft' : 'text-action'"
+                    :variant="rules ? 'soft' : 'ghost'"
                     to="/learn?tab=rules"
                 >
                     Rules
@@ -33,36 +33,38 @@ const rules = computed(() => route.query.tab === "rules");
         </div>
         <div
             v-if="!rules"
-            class="stack"
+            class="grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4"
         >
             <LearningLessonCard />
-            <div class="section-heading mt-2">
+            <div class="mb-3 flex items-center justify-between gap-2.5 max-desktop:mb-2 max-desktop:gap-0 mt-2">
                 <h2>{{ lesson.title }}</h2>
-                <span class="small muted">{{ progress.total }} of {{ activities.length }} activities</span>
+                <span class="text-caption text-muted">{{ progress.total }} of {{ activities.length }} activities</span>
             </div>
-            <div class="units">
+            <div class="grid grid-cols-2 gap-3 max-[1041px]:grid-cols-1">
                 <article
                     v-for="(item, index) in activities"
                     :key="item.id"
-                    class="card unit"
+                    class="overflow-hidden rounded-card border border-default bg-default"
                 >
                     <NuxtLink
                         :to="{ path: lessonPath, query: { activity: item.id } }"
-                        class="unit-link"
+                        class="flex items-center gap-3.5 p-4.5 hover:bg-jade-soft focus-visible:-outline-offset-3 max-[1041px]:p-3.5"
                     >
-                        <span class="number tone-jade">{{ index + 1 }}</span>
+                        <span class="grid size-11 shrink-0 place-items-center rounded-sm text-lg font-semibold bg-jade-soft text-jade-text">{{ index + 1 }}</span>
                         <div>
                             <h3>{{ item.title }}</h3>
-                            <p class="muted small">{{ item.skill }} · {{ activityStatus(state, item.id) }}</p>
+                            <p class="text-muted text-caption">{{ item.skill }} · {{ activityStatus(state, item.id) }}</p>
                         </div>
                         <UIcon
                             name="i-lucide-chevron-right"
-                            class="size-4 ml-auto shrink-0"
+                            class="size-4 ms-auto shrink-0"
                         />
                     </NuxtLink>
                     <UButton
                         v-if="state.lesson.previous.includes(item.id)"
-                        class="text-action"
+                        variant="ghost"
+                        size="sm"
+                        class="mx-4 mb-2"
                         @click="update(record => undoSkip(record, item.id))"
                     >
                         Undo skip
@@ -72,10 +74,10 @@ const rules = computed(() => route.query.tab === "rules");
         </div>
         <div
             v-else
-            class="stack"
+            class="grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4"
         >
-            <section class="section-note">
-                <p class="muted small">
+            <section :class="panelStyle({ kind: 'note' })">
+                <p class="text-muted text-caption">
                     From Ordering a drink
                 </p>
                 <h2 class="my-3">
@@ -83,7 +85,7 @@ const rules = computed(() => route.query.tab === "rules");
                 </h2>
                 <p>Turn “You drink tea” into “Do you drink tea?” with one short sound at the end.</p>
                 <UButton
-                    class="action mt-5"
+                    class="mt-5"
                     :to="rulePath"
                     trailing-icon="i-lucide-chevron-right"
                 >
@@ -92,36 +94,22 @@ const rules = computed(() => route.query.tab === "rules");
             </section>
             <h2>Grammar & punctuation</h2>
             <NuxtLink
-                class="card card-link flex gap-4 items-center"
+                :class="panelStyle({ kind: 'link', class: 'flex gap-4 items-center p-6 max-desktop:p-5' })"
                 :to="rulePath"
             >
                 <span
-                    class="tile-icon tone-violet hanzi"
+                    :class="tileStyle({ tone: 'violet', class: 'font-hanzi' })"
                     lang="zh-Hans"
                 >吗</span>
                 <div>
                     <h3>Yes-or-no questions</h3>
-                    <p class="small muted">Examples, pronunciation and an optional quiz</p>
+                    <p class="text-caption text-muted">Examples, pronunciation and an optional quiz</p>
                 </div>
                 <UIcon
-                    class="ml-auto size-5"
+                    class="ms-auto size-5"
                     name="i-lucide-chevron-right"
                 />
             </NuxtLink>
         </div>
     </div>
 </template>
-
-<style scoped>
-.units { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.unit { padding: 0; border-radius: 16px; overflow: hidden; }
-.unit-link { display: flex; align-items: center; gap: 14px; padding: 18px; }
-.unit-link:hover { background: var(--jade-soft); }
-.unit-link:focus-visible { outline-offset: -3px; }
-.unit > .text-action { margin: 0 16px 8px; }
-.number { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; font-size: 18px; font-weight: 600; flex: none; }
-@media (max-width: 1040px) {
-    .units { grid-template-columns: 1fr; }
-    .unit-link { padding: 14px; }
-}
-</style>

@@ -1,5 +1,17 @@
 <script setup lang="ts">
 import type { Answer, Phrase } from "#shared/types/learning";
+import { tv } from "tailwind-variants";
+
+const option = tv({
+    base: "flex min-h-20 items-center gap-4 rounded-[14px] border px-4 py-3.5 text-start font-medium transition-colors max-desktop:gap-3 max-desktop:p-2.5",
+    variants: {
+        result: {
+            idle: "border-default bg-default hover:border-primary",
+            correct: "border-primary bg-jade-soft",
+            wrong: "border-error bg-clay-soft",
+        },
+    },
+});
 
 const props = defineProps<{
     question: string;
@@ -19,31 +31,30 @@ function choose(choice: Phrase) {
 </script>
 
 <template>
-    <div class="question">
+    <div class="grid gap-6 max-desktop:gap-4.5">
         <h2>{{ question }}</h2>
-        <div class="options">
+        <div class="grid gap-3">
             <button
                 v-for="(choice, index) in choices"
                 :key="choice.text"
                 type="button"
-                class="option"
-                :class="{ correct: choice.text === answer?.choice && answer?.correct, wrong: choice.text === answer?.choice && !answer?.correct }"
+                :class="option({ result: choice.text === answer?.choice ? (answer?.correct ? 'correct' : 'wrong') : 'idle' })"
                 :aria-pressed="answer?.choice === choice.text"
                 @click="choose(choice)"
             >
-                <span class="letter">{{ String.fromCharCode(65 + index) }}</span>
+                <span class="grid size-8 shrink-0 place-items-center rounded-[10px] bg-canvas">{{ String.fromCharCode(65 + index) }}</span>
                 <span v-if="english">{{ choice.meaning }}</span>
                 <span
                     v-else
-                    class="answer-text"
+                    class="grid gap-1.25"
                 >
                     <span
                         lang="zh-Hans"
-                        class="hanzi"
+                        class="font-hanzi font-medium leading-[1.4] text-[23px] max-desktop:text-xl"
                     >{{ choice.text }}</span>
                     <span
                         v-if="state.preferences.pinyin"
-                        class="small muted"
+                        class="text-caption text-muted"
                     >{{ choice.pinyin }}</span>
                 </span>
             </button>
@@ -51,48 +62,19 @@ function choose(choice: Phrase) {
         <div aria-live="polite">
             <p
                 v-if="!answer?.choice"
-                class="muted"
+                class="text-muted"
             >
                 Choose one answer.
             </p>
             <div
                 v-else
-                class="feedback"
-                :class="{ retry: !answer.correct }"
+                :class="feedbackStyle({ tone: answer.correct ? 'jade' : 'clay' })"
             >
                 <strong>{{ answer.correct ? "That’s right." : "Try again." }}</strong>
-                <p>{{ answer.correct ? success : retry }}</p>
+                <p class="mt-1">
+                    {{ answer.correct ? success : retry }}
+                </p>
             </div>
         </div>
     </div>
 </template>
-
-<style scoped>
-.question { display: grid; gap: 24px; }
-.options { display: grid; gap: 12px; }
-.option {
-    display: flex;
-    min-height: 80px;
-    align-items: center;
-    gap: 16px;
-    text-align: left;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 14px 16px;
-    background: var(--surface);
-    font-weight: 500;
-    transition: background var(--fast), border-color var(--fast);
-}
-.option:hover { border-color: var(--jade); }
-.letter { width: 32px; height: 32px; border-radius: 10px; background: var(--canvas); display: grid; place-items: center; flex: none; }
-.answer-text { display: grid; gap: 5px; }
-.hanzi { font-size: 23px; }
-.option.correct { background: var(--jade-soft); border-color: var(--jade); }
-.option.wrong { background: var(--clay-soft); border-color: var(--clay); }
-.feedback p { margin-top: 4px; }
-@media (max-width: 760px) {
-    .question { gap: 18px; }
-    .option { padding: 10px; gap: 12px; }
-    .hanzi { font-size: 20px; }
-}
-</style>

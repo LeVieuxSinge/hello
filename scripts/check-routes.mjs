@@ -13,8 +13,15 @@ try {
         const response = await fetch(origin + "/hello" + route);
         assert.equal(response.status, 200, route);
         const html = await response.text();
-        for (const [, url] of html.matchAll(/(?:href|src)="(\/hello\/(?:_nuxt\/|.*_payload\.json)[^"]*)"/g)) {
+        for (const [, url] of html.matchAll(/\s(?:href|src)="(\/hello\/(?:_nuxt\/|_ipx\/|[^"]*_payload\.json)[^"]*)"/g)) {
             assets.add(url);
+        }
+        for (const [, srcset] of html.matchAll(/\ssrcset="([^"]+)"/g)) {
+            for (const candidate of srcset.split(",")) {
+                const url = candidate.trim().split(/\s+/)[0];
+                assert.ok(url.startsWith("/hello/"), url);
+                assets.add(url);
+            }
         }
     }
     for (const asset of assets) {

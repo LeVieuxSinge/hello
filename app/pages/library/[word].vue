@@ -24,18 +24,19 @@ function toggle(kind: "save" | "review") {
             :title="name"
             :subtitle="'Library · ' + word.category"
         />
-        <div class="stack">
-            <div class="between word-actions">
+        <div class="grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4">
+            <div class="flex items-center justify-between gap-2.5 flex-wrap">
                 <UButton
-                    class="text-action"
+                    variant="ghost"
+                    size="sm"
                     icon="i-lucide-arrow-left"
                     to="/library"
                 >
                     Back to list
                 </UButton>
-                <div class="actions">
+                <div class="flex flex-wrap items-center gap-3 max-[501px]:gap-2">
                     <UButton
-                        :class="saved ? 'action-soft' : 'action'"
+                        :variant="saved ? 'soft' : 'solid'"
                         :aria-pressed="saved"
                         :icon="saved ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'"
                         @click="toggle('save')"
@@ -43,7 +44,7 @@ function toggle(kind: "save" | "review") {
                         {{ saved ? "Saved" : "Save" }}
                     </UButton>
                     <UButton
-                        class="action-soft"
+                        variant="soft"
                         :aria-pressed="reviewing"
                         @click="toggle('review')"
                     >
@@ -51,38 +52,41 @@ function toggle(kind: "save" | "review") {
                     </UButton>
                 </div>
             </div>
-            <div class="detail">
-                <section class="word tone-paper">
+            <div class="grid grid-cols-[minmax(270px,1fr)_minmax(0,1.8fr)] gap-5 max-[1051px]:grid-cols-1">
+                <section class="flex flex-col items-center justify-center gap-2 rounded-[22px] p-6.25 text-center bg-secondary text-paper-ink max-[501px]:p-4">
                     <span
-                        class="display-hanzi"
-                        :class="{ long: word.text.length > 1 }"
+                        class="font-display font-semibold leading-[1.3] max-[1051px]:text-[80px]"
+                        :class="word.text.length > 1 ? 'text-[82px]' : 'text-[112px]'"
                         lang="zh-Hans"
                     >{{ word.text }}</span>
-                    <strong>{{ word.pinyin }}</strong>
+                    <strong class="text-[26px] font-semibold">{{ word.pinyin }}</strong>
                     <span>{{ word.meaning }}</span>
                     <LearningSpeak
                         class="mt-5"
                         :text="word.text"
                     />
                 </section>
-                <section class="card examples">
+                <section :class="panelStyle({ class: 'grid content-start gap-5.5' })">
                     <h2>In a sentence</h2>
                     <LearningPhrase
-                        v-for="key in word.examples"
+                        v-for="(key, index) in word.examples"
                         :key="key"
+                        :class="index > 0 ? 'border-t border-default pt-5.5' : undefined"
                         :phrase="exampleById[key]!"
                     />
                 </section>
             </div>
-            <div class="section-note">
+            <div :class="panelStyle({ kind: 'note' })">
                 <h3>{{ word.id === 'tea' ? 'A cup of tea' : 'How to use it' }}</h3>
-                <p class="mt-2 muted">
+                <p class="mt-2 text-muted">
                     {{ word.id === 'tea' ? 'Use 杯 (bēi) to count cups. 一杯茶 (yì bēi chá) means “a cup of tea.”' : word.note }}
                 </p>
                 <UButton
                     v-if="word.id === 'ma'"
                     :to="rulePath"
-                    class="text-action mt-2 -ml-2"
+                    variant="ghost"
+                    size="sm"
+                    class="mt-2 -ms-2"
                     trailing-icon="i-lucide-chevron-right"
                 >
                     View rule
@@ -90,14 +94,16 @@ function toggle(kind: "save" | "review") {
                 <UButton
                     v-else
                     :to="lessonPath"
-                    class="text-action mt-2 -ml-2"
+                    variant="ghost"
+                    size="sm"
+                    class="mt-2 -ms-2"
                     trailing-icon="i-lucide-chevron-right"
                 >
                     Go to lesson
                 </UButton>
             </div>
             <h2>Related words</h2>
-            <div class="related">
+            <div class="grid grid-cols-3 gap-3 max-[1051px]:grid-cols-1">
                 <LibraryWordCard
                     v-for="item in related"
                     :key="item.id"
@@ -107,25 +113,3 @@ function toggle(kind: "save" | "review") {
         </div>
     </div>
 </template>
-
-<style scoped>
-.word-actions { flex-wrap: wrap; }
-.detail { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(0, 1.8fr); gap: 20px; }
-.word { border-radius: 22px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; text-align: center; padding: 25px; }
-.display-hanzi { font-size: 112px; }
-.long { font-size: 82px; }
-.word strong { font-size: 26px; font-weight: 600; }
-.examples { display: grid; align-content: start; gap: 22px; }
-.examples .phrase + .phrase { padding-top: 22px; border-top: 1px solid var(--line); }
-.related { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 1050px) {
-    .related { grid-template-columns: 1fr; }
-    .detail { grid-template-columns: 1fr; }
-    .display-hanzi { font-size: 80px; }
-}
-@media (max-width: 500px) {
-    .word-actions .actions { gap: 8px; }
-    .word-actions .actions > * { font-size: 13px; }
-    .word { padding: 16px; }
-}
-</style>

@@ -1,8 +1,32 @@
 <script setup lang="ts">
 import { language } from "#shared/data/mandarin";
+import { tv } from "tailwind-variants";
 
-defineProps<{ compact?: boolean }>();
+const brand = tv({
+    slots: {
+        root: "group inline-flex h-11 w-35 items-center gap-2 overflow-hidden rounded-[10px] text-start transition-[width] duration-320 ease-studio max-desktop:w-33 max-desktop:gap-1",
+        hand: "w-12 shrink-0 origin-[72%_76%] text-center text-[31px] leading-none group-hover:animate-wave max-desktop:w-9 max-desktop:text-[28px]",
+        words: "relative h-11 w-21 shrink-0 overflow-hidden transition-opacity delay-150",
+        name: "absolute inset-0 flex items-center font-serif text-[26px] leading-[1.3] font-semibold tracking-[-.035em] transition duration-240 ease-studio group-hover:-translate-y-full group-hover:opacity-0 group-hover:blur-[2px]",
+        greeting: "absolute inset-0 flex translate-y-full flex-col justify-center text-muted opacity-0 blur-[2px] transition duration-240 ease-studio group-hover:translate-y-0 group-hover:opacity-100 group-hover:blur-none",
+    },
+    variants: {
+        compact: {
+            true: { root: "w-12", words: "opacity-0 delay-0" },
+        },
+        waving: {
+            true: {
+                hand: "animate-wave",
+                name: "-translate-y-full opacity-0 blur-[2px]",
+                greeting: "translate-y-0 opacity-100 blur-none",
+            },
+        },
+    },
+});
+
+const props = defineProps<{ compact?: boolean }>();
 const waving = shallowRef(false);
+const styles = computed(() => brand({ compact: props.compact, waving: waving.value }));
 const greeting = language.greeting;
 const idle = useTimeoutFn(() => {
     waving.value = false;
@@ -21,91 +45,31 @@ function reset() {
 
 <template>
     <button
-        class="brand"
-        :class="{ waving, compact }"
+        :class="styles.root()"
         type="button"
         :aria-label="`Hello, ${greeting.text} (${greeting.pinyin})`"
         @click="wave"
         @pointerleave="reset"
+        @focus="wave"
         @blur="reset"
         @keydown.esc="reset"
     >
         <span
-            class="hand"
+            :class="styles.hand()"
             aria-hidden="true"
         >👋</span>
         <span
-            class="words"
+            :class="styles.words()"
             aria-hidden="true"
         >
-            <span class="name">Hello</span>
-            <span class="greeting">
+            <span :class="styles.name()">Hello</span>
+            <span :class="styles.greeting()">
                 <span
-                    class="hanzi"
+                    class="font-hanzi text-[19px] leading-6 font-medium text-default"
                     lang="zh-Hans"
                 >{{ greeting.text }}</span>
-                <span class="small">{{ greeting.pinyin }}</span>
+                <span class="text-caption">{{ greeting.pinyin }}</span>
             </span>
         </span>
     </button>
 </template>
-
-<style scoped>
-.brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 44px;
-    width: 140px;
-    overflow: hidden;
-    border-radius: 10px;
-    text-align: left;
-    transition: width var(--rail) var(--ease);
-}
-.brand.compact { width: 48px; }
-.hand {
-    font-size: 31px;
-    width: 48px;
-    flex: none;
-    text-align: center;
-    transform-origin: 72% 76%;
-    line-height: 1;
-}
-.words {
-    position: relative;
-    flex: none;
-    width: 84px;
-    height: 44px;
-    overflow: hidden;
-    transition: opacity var(--fast) var(--fast);
-}
-.compact .words { opacity: 0; transition-delay: 0ms; }
-.name, .greeting {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    transition: transform var(--normal) var(--ease), opacity var(--fast), filter var(--fast);
-}
-.name { font: 600 26px/1.3 var(--font-serif); letter-spacing: -.035em; }
-.greeting { transform: translateY(100%); opacity: 0; filter: blur(2px); color: var(--muted); }
-.greeting .hanzi { font-size: 19px; line-height: 24px; color: var(--ink); }
-.brand:is(.waving, :focus-visible) .hand { animation: wave 650ms var(--ease); }
-.brand:is(.waving, :focus-visible) .name { opacity: 0; transform: translateY(-100%); filter: blur(2px); }
-.brand:is(.waving, :focus-visible) .greeting { opacity: 1; transform: none; filter: none; }
-@media (hover: hover) {
-    .brand:hover .hand { animation: wave 650ms var(--ease); }
-    .brand:hover .name { opacity: 0; transform: translateY(-100%); filter: blur(2px); }
-    .brand:hover .greeting { opacity: 1; transform: none; filter: none; }
-}
-@keyframes wave {
-    0%, 100% { transform: rotate(0); }
-    18%, 60% { transform: rotate(-14deg); }
-    39%, 81% { transform: rotate(12deg); }
-}
-@media (max-width: 760px) {
-    .brand { width: 132px; gap: 4px; }
-    .hand { font-size: 28px; width: 36px; }
-}
-</style>

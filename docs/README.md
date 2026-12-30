@@ -6,6 +6,7 @@ Hello is a free, self-paced language learning studio. The first build teaches a 
 
 | Area | First build | Longer-term goal |
 | --- | --- | --- |
+| Navigation | Grouped command palette, view shortcuts and a collapsible Get Started checklist | Search across the expanded catalogue |
 | Course | **Ordering a drink**, seven activities, one rule and an optional quiz | Six Foundations activities, eight practical units, 24 practical lessons and a capstone |
 | Library | 13 terms in Drinks, Ordering and Questions | 300–350 reviewed entries across everyday topics |
 | Practice | Six café exercises, handwriting for 茶 (tea) and optional vocabulary recall | Practice by skill and category, broader writing coverage and adaptive review |
@@ -20,9 +21,9 @@ Hello is a free, self-paced language learning studio. The first build teaches a 
 | [Product and learner journeys](product.md) | Deciding how the app behaves, what a learner can do and how the dashboard connects to each destination |
 | [Visual design and interactions](design.md) | Changing layout, typography, themes, navigation, motion or the tutorial. Includes FigCraft references and current screenshots. |
 | [Mandarin curriculum and content](curriculum.md) | Writing a lesson, checking an answer, introducing a word or reviewing a source |
-| [Implementation](implementation.md) | Working on routes, Vue components, local state, review, audio or character writing |
+| [Implementation](implementation.md) | Working on routes, Vue components, [styling and integrations](implementation.md#styling-and-integrations), local state, review, audio or character writing |
 | [Development roadmap](roadmap.md) | Choosing the next milestone and checking the criteria for completion |
-| [Verification and deployment](verification.md) | Running the project, checking a change or publishing the static site |
+| [Verification and deployment](verification.md) | Running the project, using Nuxt DevTools, checking a change or publishing the static site |
 | [Source documents](sources.md) | Tracing a decision back to the original plans, design files or research |
 
 ## Maintain these documents

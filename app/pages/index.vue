@@ -11,7 +11,7 @@ const returning = computed(() => progress.value.total || state.value.favorites.l
     <p
         v-if="!ready"
         role="status"
-        class="muted"
+        class="text-muted"
     >
         Opening your dashboard…
     </p>
@@ -21,16 +21,17 @@ const returning = computed(() => progress.value.total || state.value.favorites.l
             subtitle="Mandarin · Beginner"
             show-guide
         />
-        <div class="dashboard">
-            <div class="columns">
+        <div class="grid gap-6 max-[1025px]:gap-5">
+            <div class="grid grid-cols-[minmax(0,1.8fr)_minmax(284px,1fr)] gap-5 max-[1025px]:grid-cols-1">
                 <LearningLessonCard />
                 <LearningReviewCard />
             </div>
             <section>
-                <div class="section-heading">
+                <div class="mb-3 flex items-center justify-between gap-2.5 max-desktop:mb-2 max-desktop:gap-0">
                     <h2>Your progress</h2>
                     <UButton
-                        class="text-action"
+                        variant="ghost"
+                        size="sm"
                         to="/progress"
                         trailing-icon="i-lucide-chevron-right"
                     >
@@ -39,12 +40,13 @@ const returning = computed(() => progress.value.total || state.value.favorites.l
                 </div>
                 <LearningMetrics />
             </section>
-            <div class="columns">
+            <div class="grid grid-cols-[minmax(0,1.8fr)_minmax(284px,1fr)] gap-5 max-[1025px]:grid-cols-1">
                 <section>
-                    <div class="section-heading">
+                    <div class="mb-3 flex items-center justify-between gap-2.5 max-desktop:mb-2 max-desktop:gap-0">
                         <h2>Practice tools</h2>
                         <UButton
-                            class="text-action"
+                            variant="ghost"
+                            size="sm"
                             to="/practice"
                             trailing-icon="i-lucide-chevron-right"
                         >
@@ -53,18 +55,19 @@ const returning = computed(() => progress.value.total || state.value.favorites.l
                     </div>
                     <LearningPracticeTiles />
                 </section>
-                <section class="saved">
-                    <div class="section-heading">
+                <section class="flex flex-col">
+                    <div class="mb-3 flex items-center justify-between gap-2.5 max-desktop:mb-2 max-desktop:gap-0">
                         <h2>Saved words</h2>
                         <UButton
-                            class="text-action"
+                            variant="ghost"
+                            size="sm"
                             to="/library"
                             trailing-icon="i-lucide-chevron-right"
                         >
                             Open library
                         </UButton>
                     </div>
-                    <div class="card words">
+                    <div class="min-w-0 flex flex-1 flex-col justify-center rounded-[20px] border border-default bg-default px-4.5 py-2.5">
                         <LibraryWordCard
                             v-for="word in favorites"
                             :key="word.id"
@@ -73,15 +76,17 @@ const returning = computed(() => progress.value.total || state.value.favorites.l
                         />
                         <div
                             v-if="!favorites.length"
-                            class="empty"
+                            class="grid justify-items-start gap-2.5 px-1 py-3"
                         >
-                            <span class="tile-icon tone-jade"><UIcon name="i-lucide-bookmark" /></span>
+                            <span :class="tileStyle({ tone: 'jade' })"><UIcon name="i-lucide-bookmark" /></span>
                             <h3>Keep a word for later</h3>
-                            <p class="muted">
+                            <p class="text-muted">
                                 Open a word in the Library and choose Save. Your saved words will appear here.
                             </p>
                             <UButton
-                                class="text-action"
+                                variant="ghost"
+                                size="sm"
+                                class="-ms-2.5"
                                 to="/library/tea"
                                 trailing-icon="i-lucide-chevron-right"
                             >
@@ -91,21 +96,22 @@ const returning = computed(() => progress.value.total || state.value.favorites.l
                     </div>
                 </section>
             </div>
-            <section class="milestone">
+            <section class="flex items-center gap-3.5 rounded-card bg-jade-soft px-4.5 py-2.75 text-jade-text max-desktop:flex-wrap max-desktop:gap-2 [&>:last-child]:ms-auto max-desktop:[&>:last-child]:ms-5.5">
                 <UIcon
                     :name="progress.finished ? 'i-lucide-circle-check' : 'i-lucide-book-open'"
                     class="size-6 shrink-0"
                 />
                 <div>
-                    <strong>{{ progress.finished ? 'First lesson complete' : 'Learn at your own pace' }}</strong>
-                    <p class="small muted">
+                    <strong class="text-sm font-semibold">{{ progress.finished ? 'First lesson complete' : 'Learn at your own pace' }}</strong>
+                    <p class="text-caption text-muted">
                         {{ progress.finished ? 'Ordering a drink' : 'Pick up where you left off in this browser.' }}
                     </p>
                 </div>
                 <UButton
                     v-if="progress.finished"
                     :to="reviewPath"
-                    class="text-action"
+                    variant="ghost"
+                    size="sm"
                     trailing-icon="i-lucide-chevron-right"
                 >
                     Review words
@@ -113,7 +119,8 @@ const returning = computed(() => progress.value.total || state.value.favorites.l
                 <UButton
                     v-else-if="progress.total"
                     :to="lessonPath"
-                    class="text-action"
+                    variant="ghost"
+                    size="sm"
                     trailing-icon="i-lucide-chevron-right"
                 >
                     Resume
@@ -123,33 +130,3 @@ const returning = computed(() => progress.value.total || state.value.favorites.l
         </div>
     </div>
 </template>
-
-<style scoped>
-.dashboard { display: grid; gap: 24px; }
-.columns { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(284px, 1fr); gap: 20px; }
-.saved { display: flex; flex-direction: column; }
-.words { flex: 1; padding: 10px 18px; display: flex; flex-direction: column; justify-content: center; }
-.empty { display: grid; justify-items: start; gap: 10px; padding: 12px 4px; }
-.empty .text-action { margin-left: -10px; }
-.milestone {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 11px 18px;
-    border-radius: 16px;
-    background: var(--jade-soft);
-    color: var(--jade-text);
-}
-.milestone > :last-child { margin-left: auto; }
-.milestone strong { font-size: 14px; font-weight: 600; }
-@media (max-width: 1024px) {
-    .columns { grid-template-columns: minmax(0, 1fr); }
-    .dashboard { gap: 20px; }
-}
-@media (max-width: 760px) {
-    .milestone { flex-wrap: wrap; gap: 8px; }
-    .milestone > :last-child { margin-left: 22px; }
-    .section-heading { gap: 0; margin-bottom: 8px; }
-    .section-heading .text-action { padding-inline: 4px; }
-}
-</style>

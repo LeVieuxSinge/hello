@@ -18,8 +18,10 @@ Access is free without accounts or subscriptions. Learning stays voluntary. Ther
 | **Learn** | Lists all seven activities in the recommended order. Individual activities remain selectable. **Rules** opens a short explanation of yes-or-no questions and a repeatable quiz. |
 | **Library** | Browse all words by category or choose **Saved**. Open a word for its spelling, reading, meaning, examples, usage note, related words and audio controls. |
 | **Practice** | Choose one of six tools or Smart Review. Each tool uses the café vocabulary independently of the lesson. |
-| **Progress** | Shows lesson completion, per-activity status, studied words, practiced characters, attempt counts and the first lesson milestone. Open an activity or undo a skip here. |
-| **Settings** | Choose theme, reading aids, voice, playback speed and autoplay. Replay the guide, read the local-storage explanation or confirm a reset. |
+| **Progress** | Shows lesson completion, per-activity status, studied words, practiced characters, attempt counts and the first lesson milestone. Open an activity or undo a skip here. The message below the metrics explains local storage, saving or session-only progress. |
+| **Settings** | Choose theme, reading aids, voice, playback speed and autoplay. Search the available Mandarin voices or use Automatic. Replay the guide, read the local-storage explanation or confirm a reset. |
+
+Choose **Search** in the sidebar or mobile header, or press **Ctrl+K** on Windows and Linux or **⌘K** on macOS. The command palette groups results into **Navigation**, **Quick settings**, **Courses & lessons**, **Rules**, **Words** and **Practice tools**. Use the arrow keys to highlight an item, Enter to select it and Escape to close. Search for an activity by title or skill, or find a word by Chinese text, pinyin or English meaning. Quick settings switch the theme, pinyin, translations or autoplay directly.
 
 Press **G** and then the displayed letter within one second to switch views. Use **H** for Home, **L** for Learn, **B** for Library, **P** for Practice, **R** for Progress and **S** for Settings. The expanded sidebar shows each sequence beside its destination. On the icon rail, hover or focus a link to see its shortcut. Text entry and open dialogs suspend these shortcuts.
 

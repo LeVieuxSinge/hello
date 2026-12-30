@@ -23,57 +23,56 @@ function select() {
     <UModal
         v-model:open="open"
         title="Skip seen content"
-        :ui="{ content: 'modal-content max-w-lg' }"
         @update:open="selected = ''"
     >
         <UButton
-            class="text-action"
             variant="ghost"
+            size="sm"
             icon="i-lucide-skip-forward"
         >
             Skip seen content
         </UButton>
         <template #body>
-            <p class="muted">
+            <p class="text-muted">
                 Choose where to start. Earlier activities you haven’t completed here will be marked as previously studied.
             </p>
             <div
-                class="choices"
+                class="my-4.5 grid gap-2"
                 role="radiogroup"
                 aria-label="Starting activity"
             >
                 <label
                     v-for="(item, i) in activities"
                     :key="item.id"
-                    class="choice"
-                    :class="{ chosen: selected === item.id }"
+                    class="grid cursor-pointer grid-cols-[18px_1fr_auto] items-center gap-2.5 rounded-sm border border-default p-3 has-checked:border-primary has-checked:bg-jade-soft max-[501px]:grid-cols-[18px_1fr] max-[501px]:gap-x-3 max-[501px]:gap-y-0.5"
                 >
                     <input
                         v-model="selected"
                         type="radio"
+                        class="size-4 accent-primary"
                         name="starting-activity"
                         :value="item.id"
                     >
                     <span class="font-medium">{{ i + 1 }}. {{ item.title }}</span>
-                    <span class="muted small">{{ activityStatus(state, item.id) }}</span>
+                    <span class="text-muted text-caption max-[501px]:col-start-2">{{ activityStatus(state, item.id) }}</span>
                 </label>
             </div>
             <p
                 v-if="selected"
-                class="small muted mb-4"
+                class="text-caption text-muted mb-4"
                 role="status"
             >
                 {{ skipped.length ? `Mark as previously studied: ${skipped.map(item => item.title).join(", ")}. You can revisit them anytime.` : "Keep the current progress and open this activity." }}
             </p>
-            <div class="between">
+            <div class="flex items-center justify-between gap-2.5">
                 <UButton
-                    class="text-action"
+                    variant="ghost"
+                    size="sm"
                     @click="open = false"
                 >
                     Cancel
                 </UButton>
                 <UButton
-                    class="action"
                     :disabled="!selected"
                     @click="select"
                 >
@@ -83,23 +82,3 @@ function select() {
         </template>
     </UModal>
 </template>
-
-<style scoped>
-.choices { display: grid; gap: 8px; margin-block: 18px; }
-.choice {
-    display: grid;
-    grid-template-columns: 18px 1fr auto;
-    align-items: center;
-    gap: 10px;
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    cursor: pointer;
-}
-.choice.chosen { background: var(--jade-soft); border-color: var(--jade); }
-.choice input { accent-color: var(--jade); width: 16px; height: 16px; }
-@media (max-width: 500px) {
-    .choice { grid-template-columns: 18px 1fr; gap: 2px 12px; }
-    .choice .small { grid-column: 2; }
-}
-</style>

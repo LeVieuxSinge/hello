@@ -8,41 +8,23 @@ const stats = computed(() => [
 </script>
 
 <template>
-    <div class="metrics">
+    <div class="grid grid-cols-3 gap-3 max-desktop:gap-2">
         <div
             v-for="item in stats"
             :key="item.name"
-            class="card metric"
+            class="min-w-0 rounded-card border border-default bg-default px-5 py-4 max-desktop:rounded-[14px] max-desktop:px-2.5 max-desktop:py-3 max-[361px]:px-1.75 max-[361px]:py-2.5"
         >
-            <div class="between">
-                <span class="small muted font-medium">{{ item.name }}</span>
+            <div class="flex items-center justify-between gap-2.5">
+                <span class="text-caption text-muted max-desktop:text-xs max-[361px]:text-[11px] font-medium">{{ item.name }}</span>
                 <UIcon
                     :name="item.icon"
-                    class="metric-icon size-5"
+                    class="size-5 text-jade-text max-desktop:hidden"
                 />
             </div>
-            <strong>{{ item.value }}</strong>
-            <p class="small muted">
+            <strong class="my-0.5 block text-3xl leading-tight font-semibold tracking-[-.03em] max-desktop:my-1.25 max-desktop:text-xl">{{ item.value }}</strong>
+            <p class="text-caption text-muted max-desktop:text-xs max-[361px]:text-[11px]">
                 {{ item.desc }}
             </p>
         </div>
     </div>
 </template>
-
-<style scoped>
-.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.metric { padding: 16px 20px; border-radius: 16px; }
-.metric-icon { color: var(--jade-text); }
-.metric strong { font-size: 30px; font-weight: 600; letter-spacing: -.03em; display: block; margin-block: 2px; line-height: 1.25; }
-@media (max-width: 760px) {
-    .metrics { gap: 8px; }
-    .metric { padding: 12px 10px; border-radius: 14px; }
-    .metric strong { font-size: 20px; margin-block: 5px; }
-    .metric-icon { display: none; }
-    .metric .small { font-size: 12px; }
-}
-@media (max-width: 360px) {
-    .metric { padding: 10px 7px; }
-    .metric .small { font-size: 11px; }
-}
-</style>

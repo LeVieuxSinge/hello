@@ -1,18 +1,49 @@
 <script setup lang="ts">
-import { navigation, guide } from "#shared/data/studio";
+import { navigation, destinations, settingsLink } from "#shared/data/studio";
+import { tv } from "tailwind-variants";
+
+const sidebar = tv({
+    slots: {
+        root: "sticky top-0 -my-3 hidden h-dvh w-68 shrink-0 flex-col self-start overflow-x-hidden overflow-y-auto px-4 py-5 transition-[width] duration-320 ease-studio [scrollbar-width:none] *:shrink-0 desktop:flex [@media(max-height:820px)]:py-3",
+        header: "relative mb-6 h-11 transition-[margin-bottom] duration-320 ease-studio after:pointer-events-none after:absolute after:top-23 after:start-2 after:h-px after:w-8 after:bg-line after:opacity-0 after:transition-opacity",
+        toggle: "absolute top-0 end-0 grid h-11 w-12 place-items-center rounded-sm text-muted transition-[top,background-color,color] duration-320 ease-studio hover:bg-jade-soft hover:text-jade-text focus-visible:bg-jade-soft",
+        heading: "mt-5.5 mb-1.5 h-5 px-3.5 text-[13px] leading-5 tracking-normal text-muted transition-[height,margin] duration-320 ease-studio [@media(max-height:610px)]:mt-4",
+        label: "whitespace-nowrap transition-opacity delay-150",
+    },
+    variants: {
+        collapsed: {
+            true: {
+                root: "w-20",
+                header: "mb-14 after:opacity-100 after:delay-150",
+                toggle: "top-11",
+                heading: "mt-4 mb-0 h-0",
+                label: "opacity-0 delay-0",
+            },
+        },
+    },
+});
+
+const navigationLink = tv({
+    base: "text-muted font-medium",
+    variants: {
+        mobile: {
+            true: "group grid h-18 place-content-center justify-items-center gap-1 text-[11px]",
+            false: "flex h-12 items-center gap-3 overflow-hidden rounded-sm border border-transparent px-3.25 transition [@media(max-height:820px)]:h-11 hover:bg-jade-soft hover:text-jade-text",
+        },
+        selected: { true: "text-jade-text" },
+    },
+    compoundVariants: [
+        { mobile: false, selected: true, class: "border-control bg-default font-semibold shadow-control" },
+    ],
+    defaultVariants: { mobile: false },
+});
 
 const route = useRoute();
-const { state, preference, temporary, saving } = useLearning();
-const { showGuide } = useStudio();
-const destinations = [
-    ...navigation,
-    { name: "Settings", path: "/settings", icon: "i-lucide-settings", shortcut: "S" },
-];
+const { state, preference } = useLearning();
+const { searchOpen } = useStudio();
 const collapsed = computed(() => state.value.preferences.collapsed);
-const finished = computed(() => state.value.guide.length === guide.length);
+const rail = computed(() => sidebar({ collapsed: collapsed.value }));
 const active = (path: string) => route.path === path || (path !== "/" && route.path.startsWith(path + "/"));
-const progress = computed(() => state.value.guide.length / guide.length * 100);
-const status = computed(() => temporary.value ? "Session only" : saving.value ? "Saving progress…" : "Progress saved locally");
 
 function toggle() {
     preference("collapsed", !collapsed.value);
@@ -24,7 +55,7 @@ useEventListener("keydown", (event: KeyboardEvent) => {
     goPressedAt = 0;
     const target = event.target;
     if (event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-    if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, select, textarea, [role=textbox]"))) return;
+    if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, [role=textbox], [role=combobox], [role=listbox]"))) return;
     if (document.querySelector("[role=dialog][data-state=open], [role=alertdialog][data-state=open]")) return;
 
     const key = event.key.toUpperCase();
@@ -40,11 +71,10 @@ useEventListener("keydown", (event: KeyboardEvent) => {
 
 <template>
     <aside
-        class="rail"
-        :class="{ collapsed }"
+        :class="rail.root()"
         aria-label="Learning studio"
     >
-        <div class="rail-header">
+        <div :class="rail.header()">
             <StudioRailHint
                 text="Hello · 你好 (nǐ hǎo)"
                 :disabled="!collapsed"
@@ -56,7 +86,7 @@ useEventListener("keydown", (event: KeyboardEvent) => {
                 :disabled="!collapsed"
             >
                 <button
-                    class="rail-toggle"
+                    :class="rail.toggle()"
                     :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
                     :aria-expanded="!collapsed"
                     type="button"
@@ -70,135 +100,92 @@ useEventListener("keydown", (event: KeyboardEvent) => {
             </StudioRailHint>
         </div>
         <StudioLanguage :compact="collapsed" />
+        <StudioRailHint
+            text="Search"
+            :keys="['meta', 'K']"
+            :disabled="!collapsed"
+        >
+            <UButton
+                color="neutral"
+                variant="outline"
+                icon="i-lucide-search"
+                class="mt-3 h-12 justify-start gap-3 overflow-hidden px-3.5"
+                aria-label="Search"
+                aria-haspopup="dialog"
+                @click="searchOpen = true"
+            >
+                <span :class="rail.label()">Search</span>
+                <span
+                    :class="rail.label({ class: 'ms-auto flex gap-1' })"
+                    aria-hidden="true"
+                >
+                    <UKbd value="meta" />
+                    <UKbd value="K" />
+                </span>
+            </UButton>
+        </StudioRailHint>
         <nav
-            class="links"
+            class="flex grow flex-col gap-1"
             aria-label="Primary"
         >
             <h2
-                class="menu-title"
+                :class="rail.heading()"
                 :aria-hidden="collapsed"
             >
-                <span class="rail-label">Main menu</span>
+                <span :class="rail.label()">Main menu</span>
             </h2>
-            <StudioRailHint
+            <template
                 v-for="item in destinations"
                 :key="item.path"
-                :text="item.name"
-                :shortcut="item.shortcut"
-                :disabled="!collapsed"
             >
-                <NuxtLink
-                    :to="item.path"
-                    :class="{ selected: active(item.path) }"
-                    :aria-current="active(item.path) ? 'page' : undefined"
-                    :aria-label="item.name"
-                    :aria-description="`Press G then ${item.shortcut}`"
-                >
-                    <UIcon
-                        :name="item.icon"
-                        class="size-5 shrink-0"
-                    />
-                    <span class="rail-label">{{ item.name }}</span>
-                    <kbd
-                        class="rail-label shortcut"
-                        aria-hidden="true"
-                    >G {{ item.shortcut }}</kbd>
-                </NuxtLink>
-            </StudioRailHint>
-        </nav>
-        <div class="rail-bottom">
-            <section
-                class="guide-card"
-                aria-label="Get Started"
-            >
+                <StudioChecklist
+                    v-if="item === settingsLink"
+                    :collapsed="collapsed"
+                    class="mt-auto mb-2"
+                />
                 <StudioRailHint
-                    :text="finished ? 'Get Started ✓' : `Get Started · ${state.guide.length} / ${guide.length}`"
+                    :text="item.name"
+                    :keys="['G', item.shortcut]"
                     :disabled="!collapsed"
                 >
-                    <button
-                        type="button"
-                        class="guide-button"
-                        @click="showGuide()"
+                    <NuxtLink
+                        :to="item.path"
+                        :class="navigationLink({ selected: active(item.path) })"
+                        :aria-current="active(item.path) ? 'page' : undefined"
+                        :aria-label="item.name"
+                        :aria-description="`Press G then ${item.shortcut}`"
                     >
-                        <span
-                            v-if="!finished"
-                            class="ring"
-                            :style="{ '--amount': progress + '%' }"
-                        />
                         <UIcon
-                            v-else
-                            name="i-lucide-circle-check"
-                            class="size-5 text-[var(--jade-text)] shrink-0"
+                            :name="item.icon"
+                            class="size-5 shrink-0"
                         />
-                        <span class="rail-label">Get Started{{ finished ? " ✓" : "" }}</span>
-                        <span
-                            v-if="!finished"
-                            class="rail-label small muted ml-auto"
-                        >{{ state.guide.length }} / {{ guide.length }}</span>
-                    </button>
+                        <span :class="rail.label()">{{ item.name }}</span>
+                        <kbd
+                            :class="rail.label({ class: 'ms-auto rounded-[6px] border border-default px-1.25 font-sans text-[11px] leading-4.5 font-medium tracking-[.04em] text-muted' })"
+                            aria-hidden="true"
+                        >G {{ item.shortcut }}</kbd>
+                    </NuxtLink>
                 </StudioRailHint>
-                <div
-                    v-if="!finished"
-                    class="checklist"
-                    :inert="collapsed"
-                >
-                    <div class="steps">
-                        <button
-                            v-for="(item, i) in guide"
-                            :key="item.id"
-                            type="button"
-                            @click="showGuide(i)"
-                        >
-                            <UIcon
-                                v-if="state.guide.includes(item.id)"
-                                name="i-lucide-check"
-                                class="done"
-                            />
-                            <span
-                                v-else
-                                class="empty"
-                            />
-                            {{ item.title }}
-                        </button>
-                    </div>
-                </div>
-            </section>
-            <StudioRailHint
-                :text="status"
-                :disabled="!collapsed"
-            >
-                <div
-                    class="local small muted"
-                    role="status"
-                    :tabindex="collapsed ? 0 : undefined"
-                >
-                    <UIcon
-                        :name="temporary ? 'i-lucide-circle-alert' : saving ? 'i-lucide-save' : 'i-lucide-circle-check'"
-                        class="size-4 shrink-0"
-                        :class="temporary ? 'text-[var(--clay)]' : 'text-[var(--jade-text)]'"
-                    />
-                    <span class="rail-label">{{ status }}</span>
-                </div>
-            </StudioRailHint>
-        </div>
+            </template>
+        </nav>
     </aside>
 
-    <header class="mobile-top">
+    <header class="flex items-center justify-between px-3 pb-3.5 max-[359px]:px-1 desktop:hidden">
         <StudioBrand />
         <StudioActions mobile />
     </header>
     <nav
-        class="mobile-bar"
+        class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-default bg-panel pb-[env(safe-area-inset-bottom)] desktop:hidden"
         aria-label="Mobile navigation"
     >
         <NuxtLink
             v-for="item in navigation"
             :key="item.path"
             :to="item.path"
-            :class="{ selected: active(item.path) }"
+            :class="navigationLink({ mobile: true, selected: active(item.path) })"
             :aria-current="active(item.path) ? 'page' : undefined"
         >
-            <span class="tab-icon"><UIcon
+            <span class="grid h-7.75 w-11 place-items-center rounded-sm group-aria-[current=page]:bg-jade-soft"><UIcon
                 :name="item.icon"
                 class="size-5"
             /></span>
@@ -206,186 +193,3 @@ useEventListener("keydown", (event: KeyboardEvent) => {
         </NuxtLink>
     </nav>
 </template>
-
-<style scoped>
-.rail {
-    position: sticky;
-    top: 0;
-    align-self: flex-start;
-    width: 224px;
-    flex: none;
-    height: 100dvh;
-    margin-block: -12px;
-    padding: 20px 16px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-width: none;
-    display: flex;
-    flex-direction: column;
-    transition: width var(--rail) var(--ease);
-}
-.rail > * { flex-shrink: 0; }
-.rail.collapsed { width: 80px; }
-.rail-header {
-    position: relative;
-    height: 44px;
-    margin-bottom: 24px;
-    transition: margin-bottom var(--rail) var(--ease);
-}
-.rail-header::after {
-    content: "";
-    position: absolute;
-    top: 92px;
-    left: 8px;
-    width: 32px;
-    height: 1px;
-    background: var(--line);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity var(--fast);
-}
-.collapsed .rail-header { margin-bottom: 56px; }
-.collapsed .rail-header::after { opacity: 1; transition-delay: var(--fast); }
-.rail-toggle {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 48px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    color: var(--muted);
-    transition: top var(--rail) var(--ease), background-color var(--fast), color var(--fast);
-}
-.rail-toggle:hover, .rail-toggle:focus-visible { color: var(--jade-text); background: var(--jade-soft); }
-.collapsed .rail-toggle { top: 44px; }
-.links {
-    flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.menu-title {
-    height: 20px;
-    margin: 22px 0 6px;
-    padding-inline: 14px;
-    font-size: 13px;
-    line-height: 20px;
-    letter-spacing: normal;
-    color: var(--muted);
-    transition: height var(--rail) var(--ease), margin var(--rail) var(--ease);
-}
-/* The compact header uses the space freed by the heading and its margins. */
-.collapsed .menu-title { height: 0; margin: 16px 0 0; }
-.links a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: 48px;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    padding-inline: 13px;
-    color: var(--muted);
-    font-weight: 500;
-    overflow: hidden;
-    transition: background-color var(--fast), color var(--fast), border-color var(--fast), box-shadow var(--fast);
-}
-.links a:last-child { margin-top: auto; }
-.links a:hover, .checklist button:hover, .guide-button:hover { background: var(--jade-soft); color: var(--jade-text); }
-.links .selected {
-    background: var(--surface);
-    color: var(--jade-text);
-    border-color: var(--control-border);
-    box-shadow: var(--control-shadow);
-    font-weight: 600;
-}
-.rail-label { white-space: nowrap; transition: opacity var(--fast) var(--fast); }
-.collapsed .rail-label { opacity: 0; transition-delay: 0ms; }
-.shortcut {
-    margin-left: auto;
-    font: 500 11px/18px var(--font-sans);
-    letter-spacing: .04em;
-    color: var(--muted);
-    padding: 0 5px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-}
-.rail-bottom { display: grid; gap: 16px; margin-top: 16px; grid-template-columns: minmax(0, 1fr); }
-.guide-card { overflow: hidden; background: var(--surface); box-shadow: var(--control-shadow); border-radius: 13px; border: 1px solid var(--line); }
-.guide-button, .checklist button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 13px;
-    text-align: left;
-    width: 100%;
-    line-height: 20px;
-    white-space: nowrap;
-}
-.guide-button { height: 46px; font-size: 14px; font-weight: 600; overflow: hidden; }
-.guide-button:focus-visible, .checklist button:focus-visible { outline-offset: -3px; }
-.checklist {
-    display: grid;
-    grid-template-rows: 1fr;
-    transition: grid-template-rows var(--rail) var(--ease), opacity var(--fast) var(--fast);
-}
-.collapsed .checklist { grid-template-rows: 0fr; opacity: 0; transition-delay: 0ms; }
-.steps { min-height: 0; overflow: hidden; }
-.steps::before, .steps::after { content: ""; display: block; height: 6px; }
-.steps::before { border-top: 1px solid var(--line); }
-.checklist button { height: 38px; font-size: 13px; font-weight: 500; }
-.ring, .empty, .done { display: inline-grid; place-items: center; border-radius: 50%; flex-shrink: 0; }
-.ring { background: conic-gradient(var(--jade) var(--amount), var(--track) 0); width: 20px; height: 20px; }
-.ring::after { content: ""; width: 16px; height: 16px; background: var(--surface); border-radius: inherit; }
-.empty, .done { width: 16px; height: 16px; }
-.empty { border: 2px solid var(--track); }
-.done { background: var(--jade); color: var(--on-jade); padding: 2px; }
-.local {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    padding: 12px 0 0 16px;
-    height: 37px;
-    border-top: 1px solid var(--line);
-    overflow: hidden;
-}
-.mobile-top, .mobile-bar { display: none; }
-@media (max-height: 820px) {
-    .rail { padding-block: 12px; }
-    .rail-bottom { margin-top: 8px; gap: 8px; }
-    .checklist button { height: 34px; }
-    .local { padding-top: 8px; height: 33px; }
-}
-@media (max-width: 760px) {
-    .rail { display: none; }
-    .mobile-top { display: flex; align-items: center; justify-content: space-between; padding: 0 12px 14px; }
-    .mobile-bar {
-        position: fixed;
-        bottom: 0;
-        inset-inline: 0;
-        z-index: 20;
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        background: var(--panel);
-        border-top: 1px solid var(--line);
-        padding-bottom: env(safe-area-inset-bottom);
-    }
-    .mobile-bar a {
-        display: grid;
-        place-content: center;
-        justify-items: center;
-        gap: 4px;
-        color: var(--muted);
-        height: 72px;
-        font-size: 11px;
-        font-weight: 500;
-    }
-    .mobile-bar .selected { color: var(--jade-text); }
-    .tab-icon { width: 44px; height: 31px; display: grid; place-items: center; border-radius: 12px; }
-    .selected .tab-icon { background: var(--jade-soft); }
-}
-@media (max-width: 358px) {
-    .mobile-top { padding-inline: 4px; }
-}
-</style>

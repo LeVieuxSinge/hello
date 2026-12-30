@@ -42,21 +42,21 @@ watch(tool, () => select(0));
             :title="tool.name"
             :subtitle="'Practice · ' + tool.description"
         />
-        <div class="split">
+        <div class="grid grid-cols-[minmax(0,1.75fr)_minmax(300px,1fr)] items-start gap-6 max-[901px]:grid-cols-1 max-[901px]:gap-4">
             <section
                 :key="tool.id"
-                class="card stack"
+                :class="panelStyle({ class: 'grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4' })"
             >
                 <div
                     v-if="tool.id === 'pronunciation' || tool.id === 'conversation'"
-                    class="actions"
+                    class="flex flex-wrap items-center gap-3"
                 >
                     <UButton
                         v-for="(drink, i) in drinks"
                         :key="drink.id"
                         class="capitalize"
                         :aria-pressed="i === index"
-                        :class="i === index ? 'action' : 'action-soft'"
+                        :variant="i === index ? 'solid' : 'soft'"
                         @click="select(i)"
                     >
                         {{ drink.meaning }}
@@ -69,14 +69,13 @@ watch(tool, () => select(0));
                         show-meaning
                     />
                     <p>{{ word.note }}</p>
-                    <div class="actions">
+                    <div class="flex flex-wrap items-center gap-3">
                         <LearningSpeak
                             :text="word.text"
                             label="Play slowly"
                             :speed="0.7"
                         />
                         <UButton
-                            class="action"
                             @click="remember(); select((index + 1) % drinks.length)"
                         >
                             Next word
@@ -88,12 +87,12 @@ watch(tool, () => select(0));
                     <h2>What does this word mean?</h2>
                     <button
                         type="button"
-                        class="tone-paper p-8 rounded-2xl"
+                        class="bg-secondary text-paper-ink p-8 rounded-card"
                         :aria-pressed="revealed"
                         @click="revealed = !revealed"
                     >
                         <span
-                            class="display-hanzi text-6xl block"
+                            class="font-display font-semibold leading-[1.3] text-6xl block"
                             lang="zh-Hans"
                         >{{ word.text }}</span>
                         <span
@@ -106,7 +105,6 @@ watch(tool, () => select(0));
                         >Show answer</span>
                     </button>
                     <UButton
-                        class="action"
                         :disabled="!revealed"
                         @click="remember(); select((index + 1) % drinks.length)"
                     >
@@ -126,7 +124,6 @@ watch(tool, () => select(0));
                         @answer="respond"
                     />
                     <UButton
-                        class="action"
                         :disabled="!answer?.correct"
                         @click="select((index + 1) % drinks.length)"
                     >
@@ -140,8 +137,8 @@ watch(tool, () => select(0));
                         show-meaning
                         show-reading
                     />
-                    <div class="section-note">
-                        <p class="small mb-3">
+                    <div :class="panelStyle({ kind: 'note' })">
+                        <p class="text-caption mb-3">
                             Your reply
                         </p>
                         <LearningPhrase
@@ -151,14 +148,15 @@ watch(tool, () => select(0));
                         />
                     </div>
                     <UButton
-                        class="action"
                         @click="remember(); select((index + 1) % drinks.length)"
                     >
                         Try another order
                     </UButton>
                 </template>
                 <UButton
-                    class="text-action justify-self-start"
+                    variant="ghost"
+                    size="sm"
+                    class="justify-self-start"
                     to="/practice"
                     icon="i-lucide-arrow-left"
                 >

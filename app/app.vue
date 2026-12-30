@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { en } from "@nuxt/ui/locale";
+
 const { state, temporary } = provideLearning();
 providePronunciation(state);
 const route = useRoute();
@@ -12,22 +14,23 @@ watch(() => route.path, () => {
 </script>
 
 <template>
-    <UApp>
+    <UApp :locale="en">
         <NuxtRouteAnnouncer />
-        <div class="studio">
+        <div class="flex min-h-dvh py-3 pe-3 max-desktop:block max-desktop:px-2 max-desktop:pt-3.5 max-desktop:pb-[calc(84px+env(safe-area-inset-bottom))]">
             <StudioNavigation />
             <div
                 ref="workspace"
-                class="workspace"
+                class="scrollbar-thin h-[calc(100dvh-24px)] min-w-0 flex-1 overflow-auto rounded-lg border border-default bg-panel shadow-panel max-desktop:h-auto max-desktop:overflow-visible max-desktop:rounded-[22px]"
             >
                 <main
                     id="main"
+                    class="mx-auto max-w-[1204px] px-7.5 pt-7 pb-8 outline-none max-[1061px]:px-5.5 max-desktop:px-2.75 max-desktop:pt-4.5 max-desktop:pb-5"
                     tabindex="-1"
                 >
                     <p
                         v-if="temporary"
                         role="alert"
-                        class="feedback retry mb-4"
+                        :class="feedbackStyle({ tone: 'clay', class: 'mb-4' })"
                     >
                         This browser can’t save your progress. You can still study during this visit.
                     </p>
@@ -39,42 +42,3 @@ watch(() => route.path, () => {
         <StudioSearch />
     </UApp>
 </template>
-
-<style scoped>
-.studio {
-    display: flex;
-    min-height: 100dvh;
-    padding: 12px 12px 12px 0;
-}
-.workspace {
-    flex: 1;
-    min-width: 0;
-    height: calc(100dvh - 24px);
-    overflow: auto;
-    scrollbar-width: thin;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    box-shadow: var(--shadow);
-}
-main { max-width: 1204px; margin: 0 auto; padding: 28px 30px 32px; outline: none; }
-.skip-link {
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    z-index: 70;
-    padding: 12px 16px;
-    border-radius: 12px;
-    background: var(--surface);
-    transform: translateY(-180%);
-}
-.skip-link:focus { transform: none; }
-@media (max-width: 1060px) {
-    main { padding-inline: 22px; }
-}
-@media (max-width: 760px) {
-    .studio { display: block; padding: 14px 8px calc(84px + env(safe-area-inset-bottom)); }
-    .workspace { height: auto; border-radius: 22px; overflow: visible; }
-    main { padding: 18px 11px 20px; }
-}
-</style>

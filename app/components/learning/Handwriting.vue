@@ -32,9 +32,12 @@ watch([surface, width], async ([target, size], _, onCleanup) => {
             import("hanzi-writer"), import("hanzi-writer-data/茶.json"),
         ]);
         if (!active) return;
+        const styles = getComputedStyle(target);
         const writer = Writer.create(target, tea.text, {
             width: size, height: size, padding: 10,
-            strokeColor: "#21493b", outlineColor: "#b8c6b4", highlightColor: "#b14f3a",
+            strokeColor: styles.getPropertyValue("--color-stroke"),
+            outlineColor: styles.getPropertyValue("--color-stroke-guide"),
+            highlightColor: styles.getPropertyValue("--color-clay-500"),
             showOutline: mode.value !== "Memory", showCharacter: mode.value === "Watch",
             charDataLoader: () => data,
         });
@@ -66,18 +69,18 @@ watch([surface, width], async ([target, size], _, onCleanup) => {
 </script>
 
 <template>
-    <div class="stack">
+    <div class="grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4">
         <LearningPhrase
             :phrase="tea"
             show-meaning
             show-reading
         />
-        <div class="actions">
+        <div class="flex flex-wrap items-center gap-3">
             <UButton
                 v-for="name in modes"
                 :key="name"
                 :aria-pressed="mode === name"
-                :class="mode === name ? 'action' : 'action-soft'"
+                :variant="mode === name ? 'solid' : 'soft'"
                 @click="mode = name; answer = undefined"
             >
                 {{ name }}
@@ -97,24 +100,20 @@ watch([surface, width], async ([target, size], _, onCleanup) => {
             <div
                 :key="mode"
                 ref="surface"
-                class="writing"
+                class="mx-auto aspect-square w-full max-w-[280px] touch-none rounded-md bg-writing-paper"
                 role="img"
-                :aria-label="mode + ' the strokes for tea'"
+                :aria-label="mode === 'Memory' ? 'Write tea from memory' : mode + ' the strokes for tea'"
             />
             <p
                 role="status"
-                class="muted"
+                class="text-muted"
             >
                 {{ status }}
             </p>
         </template>
         <a
-            class="small muted underline"
+            class="text-caption text-muted underline"
             :href="base + 'licenses/ARPHICPL.TXT'"
         >Stroke data license</a>
     </div>
 </template>
-
-<style scoped>
-.writing { background: #f8efde; width: min(100%, 280px); aspect-ratio: 1; margin-inline: auto; border-radius: 18px; touch-action: none; }
-</style>

@@ -1,8 +1,28 @@
 <script setup lang="ts">
 import { language } from "#shared/data/mandarin";
+import { tv } from "tailwind-variants";
 
-defineProps<{ compact?: boolean }>();
+const picker = tv({
+    slots: {
+        trigger: "relative grid h-14 w-full grid-cols-[48px_minmax(0,1fr)_16px] items-center rounded-[13px] pe-2.5 text-start text-muted before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-default before:bg-default before:shadow-control before:transition-[inset,border-color,background-color] before:duration-320 before:ease-studio hover:before:border-control",
+        text: "relative grid gap-px overflow-hidden whitespace-nowrap transition-opacity delay-150",
+        chevron: "relative size-4 transition duration-240 ease-studio",
+    },
+    variants: {
+        compact: {
+            true: {
+                trigger: "before:inset-y-1 max-desktop:size-10 max-desktop:grid-cols-[40px] max-desktop:pe-0 max-desktop:before:inset-0",
+                text: "opacity-0 delay-0 max-desktop:hidden",
+                chevron: "opacity-0 max-desktop:hidden",
+            },
+        },
+        open: { true: { trigger: "before:border-control before:bg-jade-soft", chevron: "rotate-180" } },
+    },
+});
+
+const props = defineProps<{ compact?: boolean }>();
 const open = shallowRef(false);
+const styles = computed(() => picker({ compact: props.compact, open: open.value }));
 </script>
 
 <template>
@@ -16,123 +36,64 @@ const open = shallowRef(false);
         >
             <button
                 type="button"
-                class="language"
-                :class="{ compact, open }"
+                :class="styles.trigger()"
                 :aria-label="`Learning language, ${language.name}`"
             >
-                <span
-                    class="flag"
-                    aria-hidden="true"
+                <NuxtImg
+                    src="/flags/cn.svg"
+                    width="30"
+                    height="20"
+                    alt=""
+                    class="relative justify-self-center rounded"
                 />
-                <span class="language-text">
-                    <strong>{{ language.name }}</strong>
-                    <span class="muted small">{{ language.script }}</span>
+                <span :class="styles.text()">
+                    <strong class="font-semibold text-default">{{ language.name }}</strong>
+                    <span class="text-muted text-caption">{{ language.script }}</span>
                 </span>
                 <UIcon
                     name="i-lucide-chevron-down"
-                    class="chevron size-4"
+                    :class="styles.chevron()"
                 />
             </button>
         </StudioRailHint>
 
         <template #content>
-            <div class="picker">
-                <div class="between">
+            <div class="grid w-[min(304px,calc(100vw-32px))] gap-3.5 p-4">
+                <div class="flex items-center justify-between gap-2.5">
                     <h3>Learning language</h3>
                     <UButton
                         icon="i-lucide-x"
-                        class="icon-action"
+                        color="neutral"
+                        variant="ghost"
                         aria-label="Close language picker"
                         @click="open = false"
                     />
                 </div>
                 <button
                     type="button"
-                    class="language"
+                    class="grid h-14 w-full grid-cols-[48px_minmax(0,1fr)_20px] items-center rounded-[13px] border border-default bg-jade-soft pe-2.5 text-start text-jade-text"
                     @click="open = false"
                 >
-                    <span
-                        class="flag"
-                        aria-hidden="true"
+                    <NuxtImg
+                        src="/flags/cn.svg"
+                        width="30"
+                        height="20"
+                        alt=""
+                        class="justify-self-center rounded"
                     />
-                    <span class="language-text">
-                        <strong>{{ language.name }}</strong>
-                        <span class="muted small">{{ language.script }}</span>
+                    <span class="grid gap-px whitespace-nowrap">
+                        <strong class="font-semibold text-default">{{ language.name }}</strong>
+                        <span class="text-muted text-caption">{{ language.script }}</span>
                     </span>
                     <UIcon
                         name="i-lucide-check"
                         class="size-5"
                     />
                 </button>
-                <p class="muted small">
+                <p class="text-muted text-caption">
                     Each language has its own lessons, saved words and progress.
                 </p>
             </div>
         </template>
     </UPopover>
 </template>
-
-<style scoped>
-.language {
-    position: relative;
-    width: 100%;
-    height: 56px;
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) 16px;
-    align-items: center;
-    padding-right: 10px;
-    color: var(--muted);
-    border-radius: 13px;
-    text-align: left;
-}
-.language::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    box-shadow: var(--control-shadow);
-    transition: inset var(--rail) var(--ease), border-color var(--fast), background-color var(--fast);
-}
-.language:is(:hover, .open)::before { border-color: var(--control-border); }
-.language.open::before, .picker .language::before { background: var(--jade-soft); }
-.language > * { position: relative; }
-.flag {
-    justify-self: center;
-    width: 30px;
-    height: 20px;
-    border-radius: 4px;
-    background: #de2910;
-    color: #ffde00;
-    font-family: system-ui, sans-serif;
-    line-height: 1;
-}
-.flag::before, .flag::after { content: "★"; position: absolute; }
-.flag::before { top: 0; left: 1px; font-size: 11px; }
-.flag::after {
-    top: 0;
-    left: 9px;
-    font-size: 4px;
-    text-shadow: 2px 3px, 2px 6px, 0 9px;
-}
-.language-text {
-    display: grid;
-    gap: 1px;
-    overflow: hidden;
-    white-space: nowrap;
-    transition: opacity var(--fast) var(--fast);
-}
-.language-text strong { color: var(--ink); font-weight: 600; }
-.chevron { transition: transform var(--normal) var(--ease), opacity var(--fast) var(--fast); }
-.open .chevron { transform: rotate(180deg); }
-.compact::before { inset-block: 4px; }
-.compact .language-text, .compact .chevron { opacity: 0; transition-delay: 0ms; }
-.picker { width: min(304px, calc(100vw - 32px)); padding: 16px; display: grid; gap: 14px; }
-.picker .language { color: var(--jade-text); grid-template-columns: 48px minmax(0, 1fr) 20px; }
-@media (max-width: 760px) {
-    .compact { width: 40px; height: 40px; grid-template-columns: 40px; padding: 0; }
-    .compact::before { inset: 0; }
-    .compact .language-text, .compact .chevron { display: none; }
-}
-</style>

@@ -14,7 +14,7 @@ The original roadmap’s first three milestones have working examples. The later
 
 ### 1. Project foundations and interface
 
-**Implemented locally.** Nuxt, Nuxt UI, Vue, VueUse, ESLint, TypeScript, pinned Node and pnpm versions, responsive navigation, two themes and static generation under `/hello/` are in place. The desktop sidebar collapses to an icon rail. Mobile uses a fixed bottom bar and a header with Settings.
+**Implemented locally.** Nuxt, Nuxt UI, Vue, VueUse, ESLint, TypeScript, pinned Node and pnpm versions, responsive navigation, two themes and static generation under `/hello/` are in place. The desktop sidebar collapses to an icon rail and includes a collapsible tour checklist. Mobile uses a fixed bottom bar and a header with Settings. Both layouts offer the grouped command palette.
 
 **Completion criteria.** The application builds with the frozen lockfile, opens at the repository path, handles direct navigation and presents usable first-visit and empty states. Check keyboard focus, contrast, reduced motion and touch sizing as the shell evolves.
 

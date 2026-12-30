@@ -33,7 +33,8 @@ Desktop captures use 1440 × 1024. Phone captures use a 390 × 844 viewport. Use
 ## Layout
 
 - **Desktop.** The sidebar sits directly on the canvas. The raised workspace has a 12 px inset on the top, right and bottom, a fine border, soft shadow and 24 px corners. The content column centers within a 1204 px maximum width. The workspace scrolls independently. A thin, translucent thumb on a clear track follows the theme.
-- **Navigation.** The sidebar opens at 224 px and narrows to an 80 px icon rail. **Main menu** groups the five primary destinations. Settings, Get Started and the local-save indicator sit below. The active link uses a jade icon and label, a fine outline and a slight shadow on the card surface.
+- **Navigation.** The sidebar opens at 272 px and narrows to an 80 px icon rail. Place **Search** between the language picker and **Main menu**. The five primary destinations come first. Anchor the Get Started checklist above Settings. The active link uses a jade icon and label, a fine outline and a slight shadow on the card surface.
+- **Search.** Show a magnifier, label and keyboard shortcut on desktop. Use the magnifier alone on the rail and mobile header. Open a centered, scrollable command palette with group labels, a focused input and a close button. Show the Chinese spelling, pinyin and meaning together for word results.
 - **Home.** Place the jade lesson card beside Smart Review, followed by three progress metrics. Pair the practice grid with Saved words. Finish with a milestone or a way to resume. Keep the paper vocabulary card clickable.
 - **Lesson.** Keep the activity number, progress, skip and exit controls visible at the start of the page. Place the exercise beside a hint or the recording panel. Show immediate feedback near the answer and keep Back and Continue in predictable positions.
 - **Mobile.** At 760 px and below, use the header for the brand, language, search, appearance and Settings. Use a single scrolling column with an 8 px outer gutter and a 22 px panel radius. Reserve space for the fixed five-item bottom bar and the device’s bottom safe area. The practice grid stays two columns.
@@ -46,28 +47,29 @@ Desktop captures use 1440 × 1024. Phone captures use a 390 × 844 viewport. Use
 | 900 px and below | Split exercise and detail layouts can stack. Check each view’s own breakpoint. |
 | 760 px and below | Mobile shell replaces desktop navigation. |
 | 385 px and below | The lesson card reduces the vocabulary inset and title size. |
+| 375 px and below | Get Started uses its own row below the welcome heading. |
 
 Use the 8, 12, 16, 20, 24, 32 and 36 px spacing rhythm. Cards generally use 16–24 px corners and controls use 10–14 px. A section should have a clear primary action. Secondary actions such as **View progress** use transparent text buttons with a tinted hover or focus background.
 
 ## Theme values
 
-The workspace and canvas are distinct surfaces. The sidebar shares the canvas color in both themes. Use the semantic variables in [main.css](../app/assets/css/main.css) for new controls so the two modes stay consistent.
+The workspace and canvas are distinct surfaces. The sidebar shares the canvas color in both themes. Use the semantic utilities in [main.css](../app/assets/css/main.css) and the Nuxt UI component theme in [app.config.ts](../app/app.config.ts).
 
-| Role | CSS variable | Light | Dark |
+| Role | Tailwind utility | Light | Dark |
 | --- | --- | --- | --- |
-| Canvas and sidebar | `--canvas` | #F7F6F2 | #0E0F11 |
-| Raised workspace | `--panel` | #FDFDFB | #151619 |
-| Card surface | `--surface` | #FFFFFF | #191A1D |
-| Border | `--line` | #E3E4DD | #303235 |
-| Primary text | `--ink` | #182E27 | #F3F3F1 |
-| Secondary text | `--muted` | #586861 | #B6B8BF |
-| Action | `--jade` | #24604E | #A5D1B5 |
-| Action text | `--jade-text` | #245B49 | #B2DEC0 |
-| Selected surface | `--jade-soft` | #E4F0E8 | #25352E |
-| Lesson background | `--hero` | #1C4B3D | #1B3931 |
-| Vocabulary paper | `--paper` | #F8EFDE | #D9C9A9 |
-| Terracotta | `--clay` | #B14F3A | #F1A68D |
-| Violet | `--violet` | #715B88 | #C5AEDF |
+| Canvas and sidebar | `bg-canvas` | #F7F6F2 | #0E0F11 |
+| Raised workspace | `bg-panel` | #FDFDFB | #151619 |
+| Card surface | `bg-default` | #FFFFFF | #191A1D |
+| Border | `border-default` | #E3E4DD | #303235 |
+| Primary text | `text-default` | #182E27 | #F3F3F1 |
+| Secondary text | `text-muted` | #586861 | #B6B8BF |
+| Action | `bg-primary` | #24604E | #A5D1B5 |
+| Action text | `text-jade-text` | #245B49 | #B2DEC0 |
+| Selected surface | `bg-jade-soft` | #E4F0E8 | #25352E |
+| Lesson background | `bg-hero` | #1C4B3D | #1B3931 |
+| Vocabulary paper | `bg-secondary` | #F8EFDE | #D9C9A9 |
+| Terracotta | `text-error` | #B14F3A | #F1A68D |
+| Violet | `text-violet-ink` | #715B88 | #C5AEDF |
 
 Jade identifies primary actions, progress and selection. Violet can show prior study. Terracotta supports retry feedback. Pair color with text, checkmarks or explicit state labels. Use **Light** as the initial theme and remember the learner’s selection. Appearance gives **Light** and **Dark** equal-width columns and 44 px buttons. Theme changes crossfade over 240 ms with a CSS color transition fallback. Reduced motion switches the theme immediately.
 
@@ -95,7 +97,7 @@ The motion references are [text states swap](https://transitions.dev/detail.html
 
 ## Get Started
 
-The optional desktop checklist shows a progress ring, a count and four independently accessible steps. The compact rail uses one icon. On mobile, the entry point is in the dashboard header.
+The optional desktop checklist shows a progress ring, a count and four independently accessible steps. Select the header to fold or unfold the steps. Below 756 px in height, start folded to leave room for Settings. The compact rail opens the tour from one icon. On mobile, the entry point is in the dashboard header.
 
 1. **Choose a lesson** explains where to start and how to resume.
 2. **Listen and repeat** demonstrates the speaker and optional recording.

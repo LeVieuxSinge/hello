@@ -36,8 +36,8 @@ watch(ready, (loaded) => {
             title="Smart Review"
             subtitle="Practice · Vocabulary recall"
         />
-        <div class="split">
-            <section class="card stack">
+        <div class="grid grid-cols-[minmax(0,1.75fr)_minmax(300px,1fr)] items-start gap-6 max-[901px]:grid-cols-1 max-[901px]:gap-4">
+            <section :class="panelStyle({ class: 'grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4' })">
                 <p
                     v-if="!started"
                     role="status"
@@ -45,13 +45,13 @@ watch(ready, (loaded) => {
                     Opening your review…
                 </p>
                 <template v-else-if="word">
-                    <div class="between">
+                    <div class="flex items-center justify-between gap-2.5">
                         <h2>What does this mean?</h2>
-                        <span class="small muted">{{ queue.length }} left</span>
+                        <span class="text-caption text-muted">{{ queue.length }} left</span>
                     </div>
-                    <div class="tone-paper rounded-2xl p-6 text-center">
+                    <div class="bg-secondary text-paper-ink rounded-card p-6 text-center">
                         <p
-                            class="display-hanzi text-6xl"
+                            class="font-display font-semibold leading-[1.3] text-6xl"
                             lang="zh-Hans"
                         >
                             {{ word.text }}
@@ -69,29 +69,27 @@ watch(ready, (loaded) => {
                             <strong>{{ word.meaning }}</strong>
                             <LearningSpeak
                                 :text="word.text"
-                                class="ml-2"
+                                class="ms-2"
                             />
                         </div>
                     </div>
                     <UButton
                         v-if="!revealed"
-                        class="action"
                         @click="revealed = true"
                     >
                         Show answer
                     </UButton>
                     <div
                         v-else
-                        class="actions justify-center"
+                        class="flex flex-wrap items-center gap-3 justify-center"
                     >
                         <UButton
-                            class="action-soft"
+                            variant="soft"
                             @click="rate(false)"
                         >
                             Practice again
                         </UButton>
                         <UButton
-                            class="action"
                             @click="rate(true)"
                         >
                             I remembered
@@ -100,11 +98,11 @@ watch(ready, (loaded) => {
                 </template>
                 <template v-else-if="state.review.length">
                     <h2>Review complete</h2>
-                    <p class="muted">
+                    <p class="text-muted">
                         Your responses are saved. Pick up another set whenever you feel like it.
                     </p>
                     <UButton
-                        class="action self-start"
+                        class="self-start"
                         @click="start"
                     >
                         Review another set
@@ -112,27 +110,28 @@ watch(ready, (loaded) => {
                 </template>
                 <template v-else>
                     <h2>Choose a word to review</h2>
-                    <p class="muted">
+                    <p class="text-muted">
                         Open a word in the Library and choose Add to Smart Review, or study a word in a lesson.
                     </p>
                     <UButton
                         to="/library"
-                        class="action"
                     >
                         Open Library
                     </UButton>
                 </template>
                 <UButton
-                    class="text-action justify-self-start"
+                    variant="ghost"
+                    size="sm"
+                    class="justify-self-start"
                     to="/practice"
                     icon="i-lucide-arrow-left"
                 >
                     Back to practice
                 </UButton>
             </section>
-            <aside class="section-note">
+            <aside :class="panelStyle({ kind: 'note' })">
                 <h2>At your own pace</h2>
-                <p class="muted mt-3">
+                <p class="text-muted mt-3">
                     Each set starts with up to six words. Choose Practice again to bring a word back in this set. You can leave at any time.
                 </p>
             </aside>

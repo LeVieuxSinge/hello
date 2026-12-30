@@ -32,6 +32,8 @@ The **Portfolio** repository and site informed project organization, coding styl
 
 ## Language content and permissions
 
+The [China flag](../public/flags/cn.svg) used in the Mandarin picker is the public-domain geometric design from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flag_of_the_People%27s_Republic_of_China.svg). Nuxt Image generates the local browser assets.
+
 The [supplied vocabulary](../assets/data.ts) contains 330 translation records and 311 distinct written forms. It includes numbers, destinations, professions and weekly lessons. Treat it as candidate material. The first build checks the 13 selected spellings and authors its own café examples, English instructions and feedback. The [catalogue](../shared/data/mandarin.ts) records compound source parts for 想要 and 一杯.
 
 **Excluded audio.** The supplied `assets/pinyin-syllables/` collection contains more than 3,300 files. Its downloader identifies Arch Chinese as the source. Keep the recordings, the downloader and related syllable data outside the app, playback and public artifacts. The first build uses browser speech synthesis. [Arch Chinese terms](https://www.archchinese.com/terms.html)

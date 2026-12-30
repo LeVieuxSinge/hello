@@ -1,57 +1,55 @@
 <script setup lang="ts">
 import type { Word } from "#shared/types/learning";
+import { tv } from "tailwind-variants";
 
-defineProps<{ word: Word; compact?: boolean }>();
+const wordCard = tv({
+    slots: {
+        root: "group/word flex min-w-0 items-center justify-between gap-2 bg-default",
+        link: "group flex min-w-0 flex-1 items-center gap-3.5 rounded-sm",
+        glyph: "grid h-13 w-15.5 shrink-0 place-items-center rounded-sm bg-jade-soft font-display text-2xl leading-[1.3] font-semibold text-jade-text",
+    },
+    variants: {
+        compact: {
+            true: {
+                root: "py-2.5 not-first:border-t not-first:border-default",
+                glyph: "group-first/word:bg-secondary group-first/word:text-paper-ink",
+            },
+            false: { root: "rounded-card border border-default px-4 py-3" },
+        },
+    },
+    defaultVariants: { compact: false },
+});
+
+const props = defineProps<{ word: Word; compact?: boolean }>();
 defineEmits<{ open: [] }>();
 const { state } = useLearning();
+const styles = computed(() => wordCard({ compact: props.compact }));
 </script>
 
 <template>
     <div
-        class="word"
-        :class="{ compact }"
+        :class="styles.root()"
     >
         <NuxtLink
-            class="word-link"
+            :class="styles.link()"
             :to="`/library/${word.id}`"
             @click="$emit('open')"
         >
             <span
-                class="display-hanzi glyph"
+                :class="styles.glyph()"
                 lang="zh-Hans"
             >{{ word.text }}</span>
-            <span class="definition">
-                <strong v-if="state.preferences.pinyin">{{ word.pinyin }}</strong>
-                <span class="small muted">{{ word.meaning }}</span>
+            <span class="grid gap-0.5">
+                <strong
+                    v-if="state.preferences.pinyin"
+                    class="text-[17px] font-semibold group-hover:text-jade-text"
+                >{{ word.pinyin }}</strong>
+                <span class="text-caption text-muted">{{ word.meaning }}</span>
             </span>
         </NuxtLink>
         <LearningSpeak
             :text="word.text"
-            class="sound"
+            class="shrink-0"
         />
     </div>
 </template>
-
-<style scoped>
-.word {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 12px 16px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    min-width: 0;
-}
-.word-link { display: flex; align-items: center; flex: 1; gap: 14px; border-radius: 12px; min-width: 0; }
-.glyph { display: grid; place-items: center; width: 62px; height: 52px; flex: none; border-radius: 12px; background: var(--jade-soft); color: var(--jade-text); font-size: 24px; }
-.definition { display: grid; gap: 2px; }
-.definition strong { font-size: 17px; font-weight: 600; }
-.word-link:hover strong { color: var(--jade-text); }
-.sound { background: var(--canvas); color: var(--jade-text); flex: none; }
-.compact { padding: 10px 0; border: 0; border-radius: 0; }
-.compact + .compact { border-top: 1px solid var(--line); }
-.compact .glyph { height: 52px; }
-.compact:first-child .glyph { background: var(--paper); color: var(--paper-ink); }
-</style>

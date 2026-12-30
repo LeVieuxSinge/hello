@@ -78,15 +78,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <section class="section-note">
+    <section :class="panelStyle({ kind: 'note' })">
         <h2>Compare your voice</h2>
-        <p class="muted mt-3">
+        <p class="text-muted mt-3">
             Record yourself, then listen to your recording and the example.
         </p>
-        <div class="actions mt-5">
+        <div class="flex flex-wrap items-center gap-3 mt-5">
             <UButton
                 v-if="recording"
-                class="action"
                 icon="i-lucide-square"
                 @click="stopRecording"
             >
@@ -94,7 +93,6 @@ onBeforeUnmount(() => {
             </UButton>
             <UButton
                 v-else
-                class="action"
                 icon="i-lucide-mic"
                 :loading="requesting"
                 @click="record"
@@ -104,7 +102,7 @@ onBeforeUnmount(() => {
             <span
                 v-if="recording"
                 role="status"
-                class="small"
+                class="text-caption"
             >Recording · up to 20 seconds</span>
         </div>
         <template v-if="clip">
@@ -117,7 +115,9 @@ onBeforeUnmount(() => {
                 @play="stopSpeech"
             />
             <UButton
-                class="text-action mt-2"
+                variant="ghost"
+                size="sm"
+                class="mt-2"
                 @click="releaseClip"
             >
                 Discard recording
@@ -125,12 +125,12 @@ onBeforeUnmount(() => {
         </template>
         <p
             v-if="error"
-            class="mt-3 small"
+            class="mt-3 text-caption"
             role="status"
         >
             {{ error }}
         </p>
-        <p class="small muted mt-5">
+        <p class="text-caption text-muted mt-5">
             Optional · Your recording stays on this device until you leave.
         </p>
     </section>

@@ -16,14 +16,13 @@ onBeforeUnmount(() => {
 
 <template>
     <UButton
-        :class="label ? 'action' : 'icon-action'"
+        :color="label ? 'primary' : 'neutral'"
+        :variant="label ? 'solid' : 'ghost'"
+        :square="!label"
+        :label="label ? message : undefined"
         :icon="playing ? 'i-lucide-square' : 'i-lucide-volume-2'"
         :aria-label="label ? message : message + ' · ' + text"
         :title="available ? message : 'Mandarin audio unavailable on this device'"
         @click="toggle"
-    >
-        <template v-if="label">
-            {{ message }}
-        </template>
-    </UButton>
+    />
 </template>

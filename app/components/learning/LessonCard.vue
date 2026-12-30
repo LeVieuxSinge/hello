@@ -10,28 +10,32 @@ const button = computed(() => progress.value.finished ? "Replay lesson" : starte
 </script>
 
 <template>
-    <section class="lesson-card">
-        <div class="intro">
-            <p class="eyebrow">
+    <section class="grid min-h-61 grid-cols-[minmax(0,1fr)_190px] gap-5.5 rounded-lg bg-hero p-6 text-on-hero max-[1151px]:grid-cols-[minmax(0,1fr)_140px] max-[1151px]:gap-3.5 max-[1151px]:p-5 max-desktop:relative max-desktop:block max-desktop:min-h-0 max-desktop:rounded-[20px] max-[386px]:p-4">
+        <div class="flex flex-col items-start max-desktop:block">
+            <p class="text-xs font-semibold tracking-[.01em] uppercase text-hero-muted max-desktop:pe-28 max-[386px]:pe-[89px]">
                 {{ progress.finished ? "Lesson complete" : started ? "Continue lesson" : "Your first lesson" }}
             </p>
-            <h2>{{ lesson.title }}</h2>
-            <p class="meta">
+            <h2 class="my-1.5 text-[34px] leading-[1.18] tracking-[-.035em] max-[1151px]:text-[29px] max-desktop:pe-28 max-[386px]:pe-[89px] max-[386px]:text-[25px]">
+                {{ lesson.title }}
+            </h2>
+            <p class="text-hero-muted max-desktop:pe-28 max-desktop:text-caption max-[386px]:pe-[89px]">
                 {{ started && !progress.finished ? activity?.title : lesson.topic + ' · ' + lesson.activities.length + ' activities' }}
             </p>
             <LearningProgressBar
                 v-if="started"
-                class="lesson-progress"
+                hero
+                class="mt-3.5 mb-4.5 w-80 max-w-full max-desktop:mt-6.5"
             />
             <p
                 v-else
-                class="intro-text"
+                class="mt-3.5 mb-4.5 max-w-[390px] text-hero-muted max-desktop:mt-9 max-[386px]:mt-6.25"
             >
                 Learn to ask for a cup of tea, water or coffee in Mandarin.
             </p>
             <UButton
                 :to="progress.finished ? lessonPath + '?replay=1' : lessonPath"
-                class="action-light start"
+                color="secondary"
+                class="mt-auto min-w-42"
                 trailing-icon="i-lucide-chevron-right"
             >
                 {{ button }}
@@ -39,79 +43,15 @@ const button = computed(() => progress.value.finished ? "Replay lesson" : starte
         </div>
         <NuxtLink
             to="/library/tea"
-            class="word-preview"
+            class="flex flex-col items-center justify-center gap-2 rounded-card bg-secondary text-paper-ink transition-transform duration-240 ease-studio hover:-translate-y-0.5 focus-visible:outline-secondary max-desktop:absolute max-desktop:top-5 max-desktop:end-5 max-desktop:h-32 max-desktop:w-26 max-desktop:gap-0.5 max-desktop:rounded-[14px] max-[386px]:top-4 max-[386px]:end-4 max-[386px]:h-[115px] max-[386px]:w-[82px]"
             aria-label="Open tea in the library"
         >
-            <span class="eyebrow">Lesson vocabulary</span>
+            <span class="text-xs font-semibold tracking-[.01em] uppercase max-[1151px]:text-[10px] max-desktop:hidden">Lesson vocabulary</span>
             <span
                 lang="zh-Hans"
-                class="display-hanzi"
+                class="font-display font-semibold leading-[1.3] text-[76px] max-desktop:text-[54px]"
             >{{ tea.text }}</span>
-            <span class="small font-semibold">{{ tea.pinyin }} · {{ tea.meaning }}</span>
+            <span class="text-caption font-semibold">{{ tea.pinyin }} · {{ tea.meaning }}</span>
         </NuxtLink>
     </section>
 </template>
-
-<style scoped>
-.lesson-card {
-    display: grid;
-    grid-template-columns: 1fr 190px;
-    align-items: stretch;
-    gap: 22px;
-    min-height: 244px;
-    padding: 24px;
-    color: white;
-    background: var(--hero);
-    border-radius: 24px;
-    --bar-color: var(--hero-muted);
-    --bar-prior: #c8b7e2;
-    --bar-track: var(--hero-track);
-    --bar-label: var(--hero-muted);
-}
-.intro { display: flex; flex-direction: column; align-items: flex-start; }
-.eyebrow { font-size: 12px; text-transform: uppercase; font-weight: 600; letter-spacing: .01em; }
-.intro .eyebrow, .meta { color: var(--hero-muted); }
-h2 { font-size: 34px; line-height: 1.18; letter-spacing: -.035em; margin-block: 6px; }
-.intro-text, .lesson-progress { margin-block: 14px 18px; }
-.lesson-progress { max-width: 100%; width: 320px; }
-.intro-text { max-width: 390px; color: var(--hero-muted); }
-.start { min-width: 168px; margin-top: auto; }
-.word-preview {
-    background: var(--paper);
-    color: var(--paper-ink);
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: transform var(--normal) var(--ease);
-}
-.word-preview:focus-visible { outline-color: var(--paper); }
-.word-preview:hover { transform: translateY(-2px); }
-.word-preview .display-hanzi { font-size: 76px; }
-@media (max-width: 1150px) {
-    .lesson-card { grid-template-columns: 1fr 140px; padding: 20px; gap: 14px; }
-    h2 { font-size: 29px; }
-    .word-preview .eyebrow { font-size: 10px; }
-}
-@media (max-width: 760px) {
-    .lesson-card { display: block; position: relative; border-radius: 20px; min-height: 0; }
-    .intro { display: block; }
-    .intro > .eyebrow, .meta, h2 { padding-right: 112px; }
-    h2 { font-size: 29px; }
-    .meta { font-size: 13px; }
-    .word-preview { position: absolute; top: 20px; right: 20px; height: 128px; width: 104px; border-radius: 14px; gap: 2px; }
-    .word-preview .display-hanzi { font-size: 54px; }
-    .word-preview .eyebrow { display: none; }
-    .intro-text, .lesson-progress { margin-top: 26px; }
-    .intro-text { margin-top: 36px; }
-}
-@media (max-width: 385px) {
-    .lesson-card { padding: 16px; }
-    .word-preview { top: 16px; right: 16px; width: 82px; height: 115px; }
-    .intro > .eyebrow, .meta, h2 { padding-right: 89px; }
-    h2 { font-size: 25px; }
-    .intro-text { margin-top: 25px; }
-}
-</style>

@@ -19,17 +19,18 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="stack">
+    <div class="grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4">
         <div
             v-if="!reading"
-            class="actions"
+            class="flex flex-wrap items-center gap-3"
         >
             <LearningSpeak
                 :text="targetWord.text"
                 label="Play word"
             />
             <UButton
-                class="text-action"
+                variant="ghost"
+                size="sm"
                 @click="reveal = true"
             >
                 Use reading instead
@@ -37,7 +38,7 @@ onMounted(() => {
         </div>
         <p
             v-else-if="!available"
-            class="small muted"
+            class="text-caption text-muted"
         >
             No Mandarin voice is available. Try this reading exercise.
         </p>

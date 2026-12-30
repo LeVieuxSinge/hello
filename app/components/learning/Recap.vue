@@ -7,8 +7,8 @@ defineEmits<{ replay: [] }>();
 </script>
 
 <template>
-    <div class="stack">
-        <section class="section-note">
+    <div class="grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4">
+        <section :class="panelStyle({ kind: 'note' })">
             <div class="flex items-center gap-3">
                 <UIcon
                     name="i-lucide-circle-check"
@@ -21,7 +21,7 @@ defineEmits<{ replay: [] }>();
             </p>
             <LearningProgressBar />
         </section>
-        <section class="card stack">
+        <section :class="panelStyle({ class: 'grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4' })">
             <LearningPhrase
                 :phrase="phrases.ask"
                 show-meaning
@@ -32,26 +32,26 @@ defineEmits<{ replay: [] }>();
                 show-meaning
                 show-reading
             />
-            <p class="muted small">
+            <p class="text-muted text-caption">
                 {{ state.studied.length }} words studied here · {{ progress.done }} activities completed here
             </p>
         </section>
-        <div class="actions">
+        <div class="flex flex-wrap items-center gap-3">
             <UButton
                 to="/"
-                class="action"
                 trailing-icon="i-lucide-chevron-right"
             >
                 Back to Home
             </UButton>
             <UButton
                 :to="reviewPath"
-                class="action-soft"
+                variant="soft"
             >
                 Review words
             </UButton>
             <UButton
-                class="text-action"
+                variant="ghost"
+                size="sm"
                 @click="$emit('replay')"
             >
                 Replay lesson

@@ -6,27 +6,27 @@ const count = computed(() => state.value.review.length);
 </script>
 
 <template>
-    <section class="card review">
+    <section :class="panelStyle({ class: 'flex flex-col justify-between gap-4.5 max-desktop:gap-3.5 max-desktop:p-4' })">
         <div class="flex items-center gap-3">
-            <span class="tile-icon tone-jade"><UIcon name="i-lucide-refresh-cw" /></span>
+            <span :class="tileStyle({ tone: 'jade' })"><UIcon name="i-lucide-refresh-cw" /></span>
             <h3>Smart Review</h3>
         </div>
         <div v-if="count">
             <p class="flex items-baseline gap-2">
-                <strong>{{ count }}</strong> {{ count === 1 ? "item" : "items" }} to revisit
+                <strong class="text-3xl leading-tight font-semibold">{{ count }}</strong> {{ count === 1 ? "item" : "items" }} to revisit
             </p>
-            <p class="small muted">
+            <p class="text-caption text-muted">
                 Vocabulary recall
             </p>
         </div>
         <p
             v-else
-            class="muted"
+            class="text-muted"
         >
             Words you study in lessons and words you add from the Library will appear here.
         </p>
         <UButton
-            class="action self-start"
+            class="min-w-42 self-start"
             :to="reviewPath"
             trailing-icon="i-lucide-chevron-right"
         >
@@ -34,13 +34,3 @@ const count = computed(() => state.value.review.length);
         </UButton>
     </section>
 </template>
-
-<style scoped>
-.review { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
-.review strong { font-size: 30px; font-weight: 600; line-height: 1.25; }
-.review .action { min-width: 168px; }
-@media (max-width: 760px) {
-    .review { padding: 16px; gap: 14px; }
-    .review .tile-icon { width: 32px; height: 32px; }
-}
-</style>

@@ -6,23 +6,23 @@ const { state } = useLearning();
 </script>
 
 <template>
-    <div class="phrase">
+    <div class="flex items-start justify-between gap-3.5">
         <div>
             <p
                 lang="zh-Hans"
-                class="hanzi"
+                class="font-hanzi font-medium leading-[1.4] text-[26px] max-desktop:text-[23px]"
             >
                 {{ phrase.text }}
             </p>
             <p
                 v-if="showReading || state.preferences.pinyin"
-                class="reading"
+                class="mt-2 font-medium"
             >
                 {{ phrase.pinyin }}
             </p>
             <p
                 v-if="showMeaning || state.preferences.translations"
-                class="muted"
+                class="text-muted mt-1.5"
             >
                 {{ phrase.meaning }}
             </p>
@@ -30,16 +30,7 @@ const { state } = useLearning();
         <LearningSpeak
             v-if="!silent"
             :text="phrase.text"
-            class="listen"
+            class="shrink-0"
         />
     </div>
 </template>
-
-<style scoped>
-.phrase { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.hanzi { font-size: 26px; }
-.reading { margin-top: 8px; font-weight: 500; }
-.muted { margin-top: 6px; }
-.listen { background: var(--canvas); color: var(--jade-text); flex: none; }
-@media (max-width: 760px) { .hanzi { font-size: 23px; } }
-</style>

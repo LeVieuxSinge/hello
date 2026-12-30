@@ -61,12 +61,11 @@ watch([current, ready], ([id, loaded]) => {
         <StudioHeading
             :title="lesson.title"
             subtitle="Food & drink · Mandarin"
-            hide-search
         />
         <p
             v-if="!ready"
             role="status"
-            class="muted"
+            class="text-muted"
         >
             Opening your lesson…
         </p>
@@ -75,12 +74,14 @@ watch([current, ready], ([id, loaded]) => {
             @replay="show(activities[0]!.id, true)"
         />
         <template v-else>
-            <div class="between flex-wrap mb-4">
-                <strong class="small text-[var(--jade-text)]">Activity {{ index + 1 }} of {{ activities.length }}</strong>
-                <div class="actions">
+            <div class="flex items-center justify-between gap-2.5 flex-wrap mb-4">
+                <strong class="text-caption text-jade-text">Activity {{ index + 1 }} of {{ activities.length }}</strong>
+                <div class="flex flex-wrap items-center gap-3 max-[481px]:gap-1">
                     <LearningSkipSeen />
                     <UButton
-                        class="text-action"
+                        variant="ghost"
+                        size="sm"
+                        class="max-[481px]:px-1.25"
                         to="/"
                         trailing-icon="i-lucide-chevron-right"
                     >
@@ -91,9 +92,9 @@ watch([current, ready], ([id, loaded]) => {
             <LearningProgressBar class="mb-6" />
             <div
                 :key="current"
-                class="split lesson-body"
+                class="grid grid-cols-[minmax(0,1.75fr)_minmax(300px,1fr)] items-start gap-6 max-[901px]:grid-cols-1 max-[901px]:gap-4 animate-reveal"
             >
-                <section class="card stack">
+                <section :class="panelStyle({ class: 'grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4' })">
                     <LearningIntro v-if="current === 'drinks'" />
                     <LearningDrinkMatch
                         v-else-if="current === 'recognize'"
@@ -108,7 +109,7 @@ watch([current, ready], ([id, loaded]) => {
                     />
                     <p
                         v-if="current === 'question'"
-                        class="muted"
+                        class="text-muted"
                     >
                         你喝茶 (nǐ hē chá) means “you drink tea.” Add the short sound 吗 (ma) at the end to ask a yes-or-no question.
                     </p>
@@ -130,12 +131,12 @@ watch([current, ready], ([id, loaded]) => {
                             show-reading
                             show-meaning
                         />
-                        <p class="muted">
+                        <p class="text-muted">
                             {{ activity.hint }}
                         </p>
                         <div
                             v-if="available"
-                            class="actions"
+                            class="flex flex-wrap items-center gap-3 max-[481px]:gap-1"
                         >
                             <LearningSpeak
                                 :text="phrases.question.text"
@@ -149,7 +150,7 @@ watch([current, ready], ([id, loaded]) => {
                         </div>
                         <p
                             v-else
-                            class="small muted"
+                            class="text-caption text-muted"
                         >
                             No Mandarin voice available. Read the pronunciation aloud or continue.
                         </p>
@@ -159,17 +160,19 @@ watch([current, ready], ([id, loaded]) => {
                         :answer="answer"
                         @answer="onAnswer"
                     />
-                    <div class="actions justify-end">
+                    <div class="flex flex-wrap items-center gap-3 justify-end max-[481px]:gap-1">
                         <UButton
                             v-if="index > 0"
-                            class="text-action mr-auto"
+                            variant="ghost"
+                            size="sm"
+                            class="me-auto max-[481px]:px-1.25"
                             icon="i-lucide-arrow-left"
                             @click="show(activities[index - 1]!.id, replay)"
                         >
                             Back
                         </UButton>
                         <UButton
-                            class="action min-w-36"
+                            class="min-w-36"
                             trailing-icon="i-lucide-chevron-right"
                             :disabled="needsAnswer"
                             @click="advance"
@@ -181,16 +184,18 @@ watch([current, ready], ([id, loaded]) => {
                 <LearningRecorder v-if="current === 'repeat'" />
                 <aside
                     v-else
-                    class="section-note"
+                    :class="panelStyle({ kind: 'note' })"
                 >
                     <h2>{{ current === "question" ? "Grammar hint" : "A useful tip" }}</h2>
-                    <p class="muted mt-3">
+                    <p class="text-muted mt-3">
                         {{ activity.hint }}
                     </p>
                     <UButton
                         v-if="current === 'question'"
                         :to="{ path: rulePath, query: { from: 'lesson', replay: route.query.replay } }"
-                        class="text-action mt-4 -ml-2"
+                        variant="ghost"
+                        size="sm"
+                        class="mt-4 -ms-2"
                         trailing-icon="i-lucide-chevron-right"
                     >
                         View rule
@@ -200,14 +205,3 @@ watch([current, ready], ([id, loaded]) => {
         </template>
     </div>
 </template>
-
-<style scoped>
-.lesson-body { animation: activity-in var(--normal) var(--ease); }
-@keyframes activity-in {
-    from { opacity: 0; transform: translateY(6px); }
-}
-@media (max-width: 480px) {
-    .actions { gap: 4px; }
-    .text-action { padding-inline: 5px; }
-}
-</style>

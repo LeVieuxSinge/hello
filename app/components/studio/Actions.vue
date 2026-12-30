@@ -1,57 +1,41 @@
 <script setup lang="ts">
-defineProps<{ mobile?: boolean; hideSearch?: boolean }>();
+import { useLocale } from "@nuxt/ui/composables/useLocale";
+
+defineProps<{ mobile?: boolean }>();
 const { searchOpen, toggleTheme, dark } = useStudio();
+const { t } = useLocale();
+const { icons } = useAppConfig().ui;
 </script>
 
 <template>
-    <div class="actions">
+    <div class="flex shrink-0 items-center gap-2 max-[359px]:gap-1">
         <StudioLanguage
             v-if="mobile"
             compact
         />
         <UButton
-            v-if="!hideSearch"
-            class="search"
+            v-if="mobile"
+            color="neutral"
+            variant="ghost"
             icon="i-lucide-search"
-            aria-label="Search words or pinyin"
+            aria-label="Search"
+            aria-haspopup="dialog"
             @click="searchOpen = true"
-        >
-            <span v-if="!mobile">Search words or pinyin</span>
-        </UButton>
+        />
         <UButton
-            class="icon-action"
-            :icon="dark ? 'i-lucide-moon' : 'i-lucide-sun'"
-            :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'"
+            color="neutral"
+            variant="ghost"
+            :icon="dark ? icons.dark : icons.light"
+            :aria-label="t(dark ? 'colorMode.switchToLight' : 'colorMode.switchToDark')"
             @click="toggleTheme"
         />
         <UButton
             v-if="mobile"
-            class="icon-action"
+            color="neutral"
+            variant="ghost"
             icon="i-lucide-settings"
             aria-label="Settings"
             to="/settings"
         />
     </div>
 </template>
-
-<style scoped>
-.actions { gap: 8px; flex-wrap: nowrap; }
-.search {
-    height: 44px;
-    min-width: 238px;
-    padding: 0 14px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--muted);
-    font-size: 13px;
-    font-weight: 400;
-    border-radius: 13px;
-}
-.search:hover { background: var(--jade-soft); }
-@media (max-width: 760px) {
-    .search { height: 40px; width: 40px; min-width: 0; padding: 0; justify-content: center; border: 0; }
-}
-@media (max-width: 358px) {
-    .actions { gap: 4px; }
-}
-</style>

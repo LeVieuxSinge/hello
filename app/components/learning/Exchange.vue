@@ -7,9 +7,9 @@ const emit = defineEmits<{ answer: [value: Answer] }>();
 </script>
 
 <template>
-    <div class="stack">
-        <div class="section-note">
-            <p class="small muted font-semibold">
+    <div class="grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4">
+        <div :class="panelStyle({ kind: 'note' })">
+            <p class="text-caption text-muted font-semibold">
                 At the café
             </p>
             <LearningPhrase
@@ -18,7 +18,7 @@ const emit = defineEmits<{ answer: [value: Answer] }>();
                 show-meaning
                 show-reading
             />
-            <p class="muted mt-3">
+            <p class="text-muted mt-3">
                 Nǐ means “you”, xiǎng hē means “want to drink”, and shénme means “what”.
             </p>
         </div>

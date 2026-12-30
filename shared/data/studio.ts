@@ -8,6 +8,15 @@ export const navigation = [
     { name: "Progress", path: "/progress", icon: "i-lucide-chart-no-axes-column", shortcut: "R" },
 ];
 
+export const settingsLink = { name: "Settings", path: "/settings", icon: "i-lucide-settings", shortcut: "S" };
+export const destinations = [...navigation, settingsLink];
+
+export const readingSettings = [
+    { id: "pinyin", title: "Show pinyin", detail: "Pronunciation in examples" },
+    { id: "translations", title: "Show English translations", detail: "Meanings in example sentences" },
+    { id: "autoplay", title: "Play audio automatically", detail: "When a new exercise opens" },
+] as const;
+
 export const tools: PracticeTool[] = [
     { id: "pronunciation", name: "Pronunciation", description: "Pinyin & tones", icon: "i-lucide-volume-2", color: "jade" },
     { id: "characters", name: "Characters", description: "Stroke order & writing", icon: "i-lucide-pen-tool", color: "clay" },
@@ -38,4 +47,4 @@ export const guide = [
         example: "Smart Review", caption: "Recall words you’ve studied", color: "jade",
         description: "Review words from lessons or words you add. Take a break at any time and pick up later.",
     },
-];
+] as const;

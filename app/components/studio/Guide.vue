@@ -26,53 +26,58 @@ function advance() {
     <UModal
         v-model:open="open"
         :title="`Get Started · ${(guideStep ?? 0) + 1} of ${guide.length}`"
-        :ui="{ content: 'modal-content max-w-[350px]', header: 'px-5 py-3', body: 'p-5' }"
+        :ui="{ content: 'max-w-[350px]', header: 'px-5 py-3', body: 'p-5' }"
     >
         <template #body>
             <div
-                class="steps"
+                class="mb-5 flex gap-1.5"
                 aria-hidden="true"
             >
                 <span
                     v-for="(_, i) in guide"
                     :key="i"
-                    :class="{ active: i <= (guideStep ?? 0) }"
+                    class="h-1.25 flex-1 rounded-full transition-colors"
+                    :class="i <= (guideStep ?? 0) ? 'bg-primary' : 'bg-track'"
                 />
             </div>
             <div
                 :key="step.id"
-                class="guide-step"
+                class="animate-reveal"
             >
                 <div
-                    class="example"
-                    :class="'tone-' + step.color"
+                    class="mb-5.5 flex items-center gap-4 rounded-card p-5"
+                    :class="toneStyle({ tone: step.color })"
                 >
-                    <span class="tile-icon"><UIcon :name="step.icon" /></span>
+                    <span class="grid size-11 shrink-0 place-items-center rounded-[11px] bg-default text-xl text-jade-text"><UIcon :name="step.icon" /></span>
                     <div>
-                        <h2 :class="{ hanzi: step.id === 'listen' || step.id === 'save' }">
+                        <h2
+                            :class="{ 'font-hanzi': step.id === 'listen' || step.id === 'save' }"
+                            :lang="step.id === 'listen' || step.id === 'save' ? 'zh-Hans' : undefined"
+                        >
                             {{ step.example }}
                         </h2>
-                        <p class="small">
+                        <p class="text-caption mt-2">
                             {{ step.caption }}
                         </p>
                     </div>
                 </div>
                 <h2>{{ step.title }}</h2>
-                <p class="muted">
+                <p class="text-muted mt-2 min-h-22">
                     {{ step.description }}
                 </p>
             </div>
-            <div class="between mt-6">
+            <div class="flex items-center justify-between gap-2.5 mt-6">
                 <UButton
                     v-if="guideStep"
-                    class="text-action"
+                    variant="ghost"
+                    size="sm"
                     icon="i-lucide-arrow-left"
                     @click="guideStep--"
                 >
                     Back
                 </UButton>
                 <UButton
-                    class="action ml-auto min-w-32"
+                    class="ms-auto min-w-32"
                     trailing-icon="i-lucide-chevron-right"
                     @click="advance"
                 >
@@ -82,17 +87,3 @@ function advance() {
         </template>
     </UModal>
 </template>
-
-<style scoped>
-.steps { display: flex; gap: 6px; margin-bottom: 20px; }
-.steps span { background: var(--track); flex: 1; height: 5px; border-radius: 99px; transition: background var(--fast); }
-.steps .active { background: var(--jade); }
-.example { display: flex; align-items: center; gap: 16px; padding: 20px; margin-bottom: 22px; border-radius: 16px; }
-.example .tile-icon { background: var(--surface); color: var(--jade-text); flex-shrink: 0; width: 44px; height: 44px; }
-.example .small, .guide-step > p { margin-top: 8px; }
-.guide-step > p { min-height: 88px; }
-.guide-step { animation: reveal var(--normal) var(--ease); }
-@keyframes reveal {
-    from { opacity: 0; transform: translateY(5px); }
-}
-</style>

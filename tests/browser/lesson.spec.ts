@@ -97,9 +97,14 @@ test("different browsers keep prior study and local completions separate", async
     await other.close();
 });
 
-test("library, guide, theme and a second tab share saved state", async ({ page, context }) => {
+test("library, guide, theme and a second tab share saved state", async ({ page, context, isMobile }) => {
     await page.goto("./");
-    await button(page, /Get Started/).click();
+    await expect(link(page, "Start lesson")).toBeVisible();
+    if (isMobile) await button(page, /Get Started/).click();
+    else {
+        if (page.viewportSize()!.height < 756) await button(page, /Get Started/).click();
+        await button(page, "Choose a lesson").click();
+    }
     for (let i = 0; i < 3; i++) await button(page, "Next").click();
     await button(page, "Done").click();
     await expect(button(page, /Get Started ✓/)).toBeVisible();

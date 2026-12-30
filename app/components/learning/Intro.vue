@@ -6,36 +6,38 @@ const { state, update } = useLearning();
 </script>
 
 <template>
-    <div class="stack">
+    <div class="grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4">
         <div>
             <h2>Meet the drinks</h2>
-            <p class="muted mt-2">
+            <p class="text-muted mt-2">
                 The Chinese characters show the word. Pinyin spells out its sound. The marks above the vowels show how your voice rises, falls or stays level.
             </p>
         </div>
         <div
             v-for="id in drinkIds"
             :key="id"
-            class="drink"
+            class="border-t border-default pt-4"
         >
-            <div class="between">
+            <div class="flex items-center justify-between gap-2.5 max-[491px]:flex-wrap">
                 <NuxtLink
                     :to="`/library/${id}`"
                     class="flex items-center gap-4 rounded-xl"
                 >
                     <span
-                        class="glyph display-hanzi"
+                        class="font-display font-semibold leading-[1.3] min-w-15 rounded-sm bg-secondary p-1.5 text-center text-2xl text-paper-ink max-[491px]:min-w-11.5 max-[491px]:text-xl"
                         lang="zh-Hans"
                     >{{ wordById[id]!.text }}</span>
                     <span class="grid">
-                        <strong>{{ wordById[id]!.meaning }}</strong>
-                        <span class="muted">{{ wordById[id]!.pinyin }}</span>
+                        <strong class="text-lg font-semibold capitalize">{{ wordById[id]!.meaning }}</strong>
+                        <span class="text-muted">{{ wordById[id]!.pinyin }}</span>
                     </span>
                 </NuxtLink>
-                <div class="actions">
+                <div class="flex flex-wrap items-center gap-3 max-[491px]:gap-0.5">
                     <UButton
                         :icon="state.favorites.includes(id) ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'"
-                        class="text-action"
+                        variant="ghost"
+                        size="sm"
+                        class="max-[491px]:px-1.5"
                         :aria-pressed="state.favorites.includes(id)"
                         :aria-label="(state.favorites.includes(id) ? 'Unsave ' : 'Save ') + wordById[id]!.meaning"
                         @click="update(record => toggleFavorite(record, id))"
@@ -45,22 +47,9 @@ const { state, update } = useLearning();
                     <LearningSpeak :text="wordById[id]!.text" />
                 </div>
             </div>
-            <p class="muted small mt-3">
+            <p class="text-muted text-caption mt-3">
                 {{ wordById[id]!.note }}
             </p>
         </div>
     </div>
 </template>
-
-<style scoped>
-.drink { border-top: 1px solid var(--line); padding-top: 16px; }
-.glyph { background: var(--paper); color: var(--paper-ink); padding: 6px; min-width: 60px; border-radius: 12px; font-size: 24px; text-align: center; }
-strong { font-size: 18px; font-weight: 600; text-transform: capitalize; }
-@media (max-width: 490px) {
-    .drink .actions { gap: 2px; }
-    .drink .actions .text-action { padding: 6px; }
-    .drink .actions .icon-action { width: 32px; }
-    .drink .between { flex-wrap: wrap; }
-    .glyph { min-width: 46px; font-size: 20px; }
-}
-</style>

@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import { orderTiles, phrases, wordById } from "#shared/data/mandarin";
 import type { Answer } from "#shared/types/learning";
+import { tv } from "tailwind-variants";
+
+const tile = tv({
+    base: "grid min-h-15.5 place-content-center rounded-[13px] border border-default max-[551px]:min-h-14",
+    variants: {
+        state: {
+            empty: "bg-canvas",
+            placed: "font-hanzi text-[23px] font-medium leading-[1.4] max-[551px]:text-xl bg-jade-soft text-jade-text hover:border-primary",
+            available: "enabled:hover:border-primary disabled:bg-canvas disabled:opacity-45",
+        },
+    },
+});
 
 const props = defineProps<{ answer?: Answer }>();
 const emit = defineEmits<{ answer: [value: Answer] }>();
@@ -23,15 +35,15 @@ function change(ids: string[]) {
 </script>
 
 <template>
-    <div class="stack">
+    <div class="grid min-w-0 grid-cols-1 gap-5 max-desktop:gap-4">
         <div>
             <h2>I would like a cup of tea.</h2>
-            <p class="small muted mt-2">
+            <p class="mt-2 text-caption text-muted">
                 Choose the words in order. Tap a word in your sentence to remove it.
             </p>
         </div>
         <div
-            class="tiles"
+            class="grid grid-cols-4 gap-3 max-[551px]:gap-1.5"
             aria-label="Your sentence"
         >
             <template
@@ -40,7 +52,7 @@ function change(ids: string[]) {
             >
                 <button
                     v-if="tiles[index]"
-                    class="placed hanzi"
+                    :class="tile({ state: 'placed' })"
                     type="button"
                     lang="zh-Hans"
                     :aria-label="`Remove ${wordById[tiles[index]!]!.meaning}`"
@@ -50,35 +62,35 @@ function change(ids: string[]) {
                 </button>
                 <span
                     v-else
-                    class="slot"
+                    :class="tile({ state: 'empty' })"
                 />
             </template>
         </div>
         <div
-            class="tiles"
+            class="grid grid-cols-4 gap-3 max-[551px]:gap-1.5"
             aria-label="Available words"
         >
             <button
                 v-for="id in bank"
                 :key="id"
-                class="bank"
+                :class="tile({ state: 'available' })"
                 type="button"
                 :disabled="tiles.includes(id)"
                 @click="change([...tiles, id])"
             >
                 <span
-                    class="hanzi"
+                    class="font-hanzi font-medium leading-[1.4] text-[23px] max-[551px]:text-xl"
                     lang="zh-Hans"
                 >{{ wordById[id]!.text }}</span>
                 <span
                     v-if="state.preferences.pinyin"
-                    class="small"
+                    class="text-caption text-muted max-[551px]:text-[11px]"
                 >{{ wordById[id]!.pinyin }}</span>
             </button>
         </div>
         <p
             role="status"
-            :class="answer?.correct ? 'feedback' : 'muted'"
+            :class="answer?.correct ? feedbackStyle() : 'text-muted'"
         >
             {{ feedback }}
         </p>
@@ -88,9 +100,10 @@ function change(ids: string[]) {
             show-reading
             show-meaning
         />
-        <div class="actions">
+        <div class="flex flex-wrap items-center gap-3">
             <UButton
-                class="text-action"
+                variant="ghost"
+                size="sm"
                 :disabled="!tiles.length"
                 icon="i-lucide-undo-2"
                 @click="change(tiles.slice(0, -1))"
@@ -98,7 +111,8 @@ function change(ids: string[]) {
                 Undo
             </UButton>
             <UButton
-                class="text-action"
+                variant="ghost"
+                size="sm"
                 :disabled="!tiles.length"
                 @click="change([])"
             >
@@ -107,20 +121,3 @@ function change(ids: string[]) {
         </div>
     </div>
 </template>
-
-<style scoped>
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.tiles > * { border-radius: 13px; min-height: 62px; border: 1px solid var(--line); display: grid; place-content: center; }
-.slot { background: var(--canvas); }
-.placed { background: var(--jade-soft); color: var(--jade-text); }
-.hanzi { font-size: 23px; }
-.bank .small { color: var(--muted); }
-.bank:disabled { opacity: .46; background: var(--canvas); }
-.bank:enabled:hover, .placed:hover { border-color: var(--jade); }
-@media (max-width: 550px) {
-    .tiles { gap: 6px; }
-    .tiles > * { min-height: 56px; }
-    .hanzi { font-size: 20px; }
-    .bank .small { font-size: 11px; }
-}
-</style>
