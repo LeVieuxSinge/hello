@@ -1,0 +1,94 @@
+# Verification and deployment
+
+[Project guide](README.md) · [Implementation](implementation.md) · [Roadmap](roadmap.md)
+
+## Run locally
+
+Use Node 24.15.0 and pnpm 12.6.0. Run commands at the repository root. Installation prepares Nuxt types and copies the font and handwriting notices to `public/licenses/`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+The development server uses `/`. For the production path, generate the static site, then serve it locally.
+
+```sh
+pnpm generate
+pnpm preview
+```
+
+Open [the static preview](http://127.0.0.1:4173/hello/). The preview server mounts `.output/public` under `/hello/` and redirects `/hello` to the trailing-slash URL. Stop it before starting another server on the same port. The [Playwright configuration](../playwright.config.ts) can start its own preview.
+
+## Validation sequence
+
+Run the same checks used by the [deployment workflow](../.github/workflows/nuxt-deploy.yml). The default production base is `/hello/`. GitHub Actions also sets `NUXT_APP_BASE_URL` explicitly.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm check:content
+pnpm generate
+pnpm check:output
+pnpm check:routes
+pnpm exec playwright install chromium firefox webkit
+pnpm test:browser
+```
+
+The Linux workflow installs browser dependencies with `--with-deps`. The browser installation is only needed when the matching binaries are missing.
+
+| Check | Coverage |
+| --- | --- |
+| `lint`, `typecheck` | ESLint rules, Vue and TypeScript types |
+| [Unit tests](../tests/learning.test.mjs) | Prior study, undo, repeated completion, drafts, cursor recovery, favorites, review scheduling and search |
+| [Content check](../scripts/check-content.mjs) | IDs, seven-step order, source spelling, examples, word references, target sentence and question patterns |
+| [Output check](../scripts/check-output.mjs) | Generated paths, titles, local assets, fonts, notices, `.nojekyll`, duplicate base paths and prohibited audio and script files |
+| [Route check](../scripts/check-routes.mjs) | Direct requests under `/hello/`, linked resources and expected 404 responses for invalid paths and incorrect case |
+| [Lesson browser tests](../tests/browser/lesson.spec.ts) | Lesson, grammar, draft reload, prior study, replay, review, tutorial, favorites, tabs and missing capabilities |
+| [Studio browser tests](../tests/browser/studio.spec.ts) | Language picker, brand, sidebar, handwriting modes, vocabulary, simulated speech, microphone denial and storage failure |
+
+## First-build verification record
+
+This record covers the local first build on `feature/revamp-2026`. Update it when later work changes the results. The counts describe that build and will grow with the course.
+
+| Area | Result |
+| --- | --- |
+| Install, lint, typecheck and generation | Passed locally |
+| Unit tests | 4 passed |
+| Content, output and routes | 13 study targets, 7 activities, 28 content routes, 361 generated paths and 48 linked resources checked |
+| Browser tests | 21 passed across Chromium, Firefox and mobile WebKit |
+| Responsive review | All 28 routes checked at 320, 390, 760, 768, 900, 1024, 1150, 1280 and 1440 px. The final layout sweep found no horizontal overflow. |
+| Speech and microphone | Simulated Mandarin voice at normal and slow speeds. Tested unavailable speech, microphone denial and missing recording support. |
+| Publishing | Static build validated locally. Live GitHub Pages deployment remains open. |
+
+The mobile browser project emulates an iPhone viewport. Physical iOS and Android playback, successful microphone capture and actual voice quality still require device checks. The browser tests exercise handwriting mode switches and recognition. Complete a manual trace and memory attempt before release.
+
+## Learner acceptance checks
+
+Use fresh browser profiles for independent learners and a single profile for tab synchronization.
+
+1. **First visit.** Open Home without an account. Start the lesson, explore the Library and open practice without completing the tutorial. Complete all four guide steps, reload and verify the single **Get Started ✓** row. Replay it from Settings.
+2. **Resume.** Finish four activities, exit, reload Home and choose Continue. Confirm activity 5 opens. Answer incorrectly, open the rule, try its quiz and return. Check the original feedback. Finish again with the quiz skipped.
+3. **Drafts.** Place 我 and 想要 in the final order, reload and verify both tiles. Try an incorrect order, remove or undo a tile and finish. The recap shows the full exchange. Replay retains one lesson milestone.
+4. **Prior study.** In a second profile, choose activity 5. Check 4 previously studied and 0 completed here after reload. Finish and check 4 and 3. Complete activity 2 and check 3 and 4. Undo a skip and check that the lesson reopens. Verify the first profile’s history is intact.
+5. **Library and review.** Find tea with `tea`, `茶`, `chá` and `cha`. Open it, save it, add it to review and study it in the lesson. Confirm one review entry. Remove the favorite and verify the review entry remains. Rate an item **Practice again** and check it returns in the current set.
+6. **Settings and storage.** Toggle pinyin, translations, appearance and sidebar width. Check the example preview and reload. Edit in two tabs and confirm both changes persist. Try a blocked database and a failed write. Confirm session-only study remains possible. Cancel a reset, then test a confirmed reset in a disposable profile.
+7. **Audio.** Test a real Mandarin voice, slow playback, alternate voices, no voice and permission denial. Record, stop, replay, replace and discard a clip. Leave while recording and check the microphone is released. Confirm recording data stays outside the saved state and public artifact.
+8. **Writing and accessibility.** Watch, trace and write 茶 from memory. Try the recognition alternative using a keyboard. Check focus order, screen-reader labels, feedback announcements, 200% zoom, reduced motion, color contrast and touch targets. Verify both themes and full mobile scrolling.
+9. **Content.** Review the English instructions, translations, pinyin, contextual pronunciation, distractors and feedback with a Mandarin-fluent reviewer. Verify sources and licenses. Include a short visit and a longer multi-lesson session as the course grows.
+
+## GitHub Pages
+
+The [workflow](../.github/workflows/nuxt-deploy.yml) adapts Portfolio’s deployment pattern. Pull requests run validation. Pushes to `master` and manual dispatches from `master` can publish after a successful build. The deploy job uses the `github-pages` environment and receives Pages write and identity-token permissions. The build job has read access to the repository.
+
+1. Confirm the repository’s Pages source is **GitHub Actions** and the deployment environment permits the publishing branch.
+2. Verify the workflow on a pull request. Check that any failed validation prevents the deploy job. The artifact should contain `.output/public` directly, including `.nojekyll`, fonts and license notices.
+3. After an approved push to `master`, inspect the successful deployment and use the reported Pages URL. Confirm the path is lowercase `/hello/`.
+4. Open Home, a word detail, the lesson, the rule and the character tool directly. Refresh each nested URL. Check fonts, icons, payloads, audio controls and stroke data. Verify the language picker and local progress on the live origin.
+5. Record the passing commit and deployment URL. After a compatible update, reopen a browser with existing progress and check that it resumes. Retain the last passing commit for recovery.
+
+A local preview and a live deployment use separate browser origins. Test live persistence on the same live origin across releases.
+
+[Nuxt on GitHub Pages](https://nuxt.com/deploy/github-pages) · [Nuxt prerendering](https://nuxt.com/docs/4.x/getting-started/prerendering) · [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)

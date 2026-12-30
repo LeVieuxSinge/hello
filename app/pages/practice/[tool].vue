@@ -1,0 +1,172 @@
+<script setup lang="ts">
+import { drinkIds, phrases } from "#shared/data/mandarin";
+import { tools } from "#shared/data/studio";
+import { getWords, studyWord } from "#shared/utils/learning";
+import type { Answer } from "#shared/types/learning";
+
+definePageMeta({ validate: route => tools.some(item => item.id === route.params.tool) });
+const route = useRoute();
+const tool = computed(() => tools.find(item => item.id === route.params.tool)!);
+const { update } = useLearning();
+const drinks = getWords(drinkIds);
+const orders = [phrases.order, phrases.water, phrases.coffee];
+const index = shallowRef(0);
+const word = computed(() => drinks[index.value]!);
+const answer = shallowRef<Answer>();
+const revealed = shallowRef(false);
+
+function select(position: number) {
+    index.value = position;
+    answer.value = undefined;
+    revealed.value = false;
+}
+
+function remember() {
+    const id = word.value.id;
+    update(record => studyWord(record, id));
+}
+
+function respond(value: Answer) {
+    answer.value = value;
+    if (!value.correct) return;
+    if (tool.value.id === "listening") remember();
+    else update(record => ["i", "would-like", "one-cup", "tea"].forEach(id => studyWord(record, id)));
+}
+
+watch(tool, () => select(0));
+</script>
+
+<template>
+    <div>
+        <StudioHeading
+            :title="tool.name"
+            :subtitle="'Practice · ' + tool.description"
+        />
+        <div class="split">
+            <section
+                :key="tool.id"
+                class="card stack"
+            >
+                <div
+                    v-if="tool.id === 'pronunciation' || tool.id === 'conversation'"
+                    class="actions"
+                >
+                    <UButton
+                        v-for="(drink, i) in drinks"
+                        :key="drink.id"
+                        class="capitalize"
+                        :aria-pressed="i === index"
+                        :class="i === index ? 'action' : 'action-soft'"
+                        @click="select(i)"
+                    >
+                        {{ drink.meaning }}
+                    </UButton>
+                </div>
+                <template v-if="tool.id === 'pronunciation'">
+                    <LearningPhrase
+                        :phrase="word"
+                        show-reading
+                        show-meaning
+                    />
+                    <p>{{ word.note }}</p>
+                    <div class="actions">
+                        <LearningSpeak
+                            :text="word.text"
+                            label="Play slowly"
+                            :speed="0.7"
+                        />
+                        <UButton
+                            class="action"
+                            @click="remember(); select((index + 1) % drinks.length)"
+                        >
+                            Next word
+                        </UButton>
+                    </div>
+                </template>
+                <LearningHandwriting v-else-if="tool.id === 'characters'" />
+                <template v-else-if="tool.id === 'vocabulary'">
+                    <h2>What does this word mean?</h2>
+                    <button
+                        type="button"
+                        class="tone-paper p-8 rounded-2xl"
+                        :aria-pressed="revealed"
+                        @click="revealed = !revealed"
+                    >
+                        <span
+                            class="display-hanzi text-6xl block"
+                            lang="zh-Hans"
+                        >{{ word.text }}</span>
+                        <span
+                            v-if="revealed"
+                            class="block mt-4"
+                        >{{ word.pinyin }} · {{ word.meaning }}</span>
+                        <span
+                            v-else
+                            class="block mt-4"
+                        >Show answer</span>
+                    </button>
+                    <UButton
+                        class="action"
+                        :disabled="!revealed"
+                        @click="remember(); select((index + 1) % drinks.length)"
+                    >
+                        Next word
+                    </UButton>
+                </template>
+                <LearningBuilder
+                    v-else-if="tool.id === 'sentence-builder'"
+                    :answer="answer"
+                    @answer="respond"
+                />
+                <template v-else-if="tool.id === 'listening'">
+                    <LearningDrinkMatch
+                        :key="word.id"
+                        :target="word.id"
+                        :answer="answer"
+                        @answer="respond"
+                    />
+                    <UButton
+                        class="action"
+                        :disabled="!answer?.correct"
+                        @click="select((index + 1) % drinks.length)"
+                    >
+                        Next drink
+                    </UButton>
+                </template>
+                <template v-else-if="tool.id === 'conversation'">
+                    <h2>At the café</h2>
+                    <LearningPhrase
+                        :phrase="phrases.ask"
+                        show-meaning
+                        show-reading
+                    />
+                    <div class="section-note">
+                        <p class="small mb-3">
+                            Your reply
+                        </p>
+                        <LearningPhrase
+                            :phrase="orders[index]!"
+                            show-meaning
+                            show-reading
+                        />
+                    </div>
+                    <UButton
+                        class="action"
+                        @click="remember(); select((index + 1) % drinks.length)"
+                    >
+                        Try another order
+                    </UButton>
+                </template>
+                <UButton
+                    class="text-action justify-self-start"
+                    to="/practice"
+                    icon="i-lucide-arrow-left"
+                >
+                    Back to practice
+                </UButton>
+            </section>
+            <LearningRecorder v-if="tool.id === 'conversation' || tool.id === 'pronunciation'" />
+            <LearningReviewCard v-else />
+        </div>
+    </div>
+</template>

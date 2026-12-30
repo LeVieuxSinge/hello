@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import { wordById } from "#shared/data/mandarin";
+import { rateRecall } from "#shared/utils/learning";
+
+const { state, update, ready } = useLearning();
+const queue = shallowRef<string[]>([]);
+const revealed = shallowRef(false);
+const started = shallowRef(false);
+const word = computed(() => wordById[queue.value[0] ?? ""]);
+
+function start() {
+    const entries = [...state.value.review].sort((a, b) => a.due - b.due);
+    queue.value = entries.slice(0, 6).map(entry => entry.wordId);
+    started.value = true;
+    revealed.value = false;
+}
+
+function rate(recalled: boolean) {
+    const id = word.value?.id;
+    if (!id || !revealed.value) return;
+    const now = Date.now();
+    update(record => rateRecall(record, id, recalled, now));
+    queue.value = queue.value.slice(1);
+    if (!recalled) queue.value.push(id);
+    revealed.value = false;
+}
+
+watch(ready, (loaded) => {
+    if (loaded) start();
+}, { immediate: true });
+</script>
+
+<template>
+    <div>
+        <StudioHeading
+            title="Smart Review"
+            subtitle="Practice · Vocabulary recall"
+        />
+        <div class="split">
+            <section class="card stack">
+                <p
+                    v-if="!started"
+                    role="status"
+                >
+                    Opening your review…
+                </p>
+                <template v-else-if="word">
+                    <div class="between">
+                        <h2>What does this mean?</h2>
+                        <span class="small muted">{{ queue.length }} left</span>
+                    </div>
+                    <div class="tone-paper rounded-2xl p-6 text-center">
+                        <p
+                            class="display-hanzi text-6xl"
+                            lang="zh-Hans"
+                        >
+                            {{ word.text }}
+                        </p>
+                        <p
+                            v-if="revealed || state.preferences.pinyin"
+                            class="mt-3"
+                        >
+                            {{ word.pinyin }}
+                        </p>
+                        <div
+                            v-if="revealed"
+                            class="mt-3"
+                        >
+                            <strong>{{ word.meaning }}</strong>
+                            <LearningSpeak
+                                :text="word.text"
+                                class="ml-2"
+                            />
+                        </div>
+                    </div>
+                    <UButton
+                        v-if="!revealed"
+                        class="action"
+                        @click="revealed = true"
+                    >
+                        Show answer
+                    </UButton>
+                    <div
+                        v-else
+                        class="actions justify-center"
+                    >
+                        <UButton
+                            class="action-soft"
+                            @click="rate(false)"
+                        >
+                            Practice again
+                        </UButton>
+                        <UButton
+                            class="action"
+                            @click="rate(true)"
+                        >
+                            I remembered
+                        </UButton>
+                    </div>
+                </template>
+                <template v-else-if="state.review.length">
+                    <h2>Review complete</h2>
+                    <p class="muted">
+                        Your responses are saved. Pick up another set whenever you feel like it.
+                    </p>
+                    <UButton
+                        class="action self-start"
+                        @click="start"
+                    >
+                        Review another set
+                    </UButton>
+                </template>
+                <template v-else>
+                    <h2>Choose a word to review</h2>
+                    <p class="muted">
+                        Open a word in the Library and choose Add to Smart Review, or study a word in a lesson.
+                    </p>
+                    <UButton
+                        to="/library"
+                        class="action"
+                    >
+                        Open Library
+                    </UButton>
+                </template>
+                <UButton
+                    class="text-action justify-self-start"
+                    to="/practice"
+                    icon="i-lucide-arrow-left"
+                >
+                    Back to practice
+                </UButton>
+            </section>
+            <aside class="section-note">
+                <h2>At your own pace</h2>
+                <p class="muted mt-3">
+                    Each set starts with up to six words. Choose Practice again to bring a word back in this set. You can leave at any time.
+                </p>
+            </aside>
+        </div>
+    </div>
+</template>
