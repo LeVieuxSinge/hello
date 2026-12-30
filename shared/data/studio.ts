@@ -1,11 +1,11 @@
 import type { PracticeTool } from "#shared/types/learning";
 
 export const navigation = [
-    { name: "Home", path: "/", icon: "i-lucide-house" },
-    { name: "Learn", path: "/learn", icon: "i-lucide-book-open" },
-    { name: "Library", path: "/library", icon: "i-lucide-book" },
-    { name: "Practice", path: "/practice", icon: "i-lucide-grid-2x2" },
-    { name: "Progress", path: "/progress", icon: "i-lucide-chart-no-axes-column" },
+    { name: "Home", path: "/", icon: "i-lucide-house", shortcut: "H" },
+    { name: "Learn", path: "/learn", icon: "i-lucide-book-open", shortcut: "L" },
+    { name: "Library", path: "/library", icon: "i-lucide-book", shortcut: "B" },
+    { name: "Practice", path: "/practice", icon: "i-lucide-grid-2x2", shortcut: "P" },
+    { name: "Progress", path: "/progress", icon: "i-lucide-chart-no-axes-column", shortcut: "R" },
 ];
 
 export const tools: PracticeTool[] = [

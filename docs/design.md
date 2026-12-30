@@ -32,8 +32,8 @@ Desktop captures use 1440 × 1024. Phone captures use a 390 × 844 viewport. Use
 
 ## Layout
 
-- **Desktop.** The sidebar sits directly on the canvas. The raised workspace has a 12 px inset on the top, right and bottom, a fine border, soft shadow and 24 px corners. The content column centers within a 1204 px maximum width. The workspace scrolls independently.
-- **Navigation.** The sidebar opens at 224 px and narrows to an 80 px icon rail. It contains the brand, language picker, five primary destinations, Settings, Get Started and the local-save indicator. The active destination uses soft jade.
+- **Desktop.** The sidebar sits directly on the canvas. The raised workspace has a 12 px inset on the top, right and bottom, a fine border, soft shadow and 24 px corners. The content column centers within a 1204 px maximum width. The workspace scrolls independently. A thin, translucent thumb on a clear track follows the theme.
+- **Navigation.** The sidebar opens at 224 px and narrows to an 80 px icon rail. **Main menu** groups the five primary destinations. Settings, Get Started and the local-save indicator sit below. The active link uses a jade icon and label, a fine outline and a slight shadow on the card surface.
 - **Home.** Place the jade lesson card beside Smart Review, followed by three progress metrics. Pair the practice grid with Saved words. Finish with a milestone or a way to resume. Keep the paper vocabulary card clickable.
 - **Lesson.** Keep the activity number, progress, skip and exit controls visible at the start of the page. Place the exercise beside a hint or the recording panel. Show immediate feedback near the answer and keep Back and Continue in predictable positions.
 - **Mobile.** At 760 px and below, use the header for the brand, language, search, appearance and Settings. Use a single scrolling column with an 8 px outer gutter and a 22 px panel radius. Reserve space for the fixed five-item bottom bar and the device’s bottom safe area. The practice grid stays two columns.
@@ -69,7 +69,7 @@ The workspace and canvas are distinct surfaces. The sidebar shares the canvas co
 | Terracotta | `--clay` | #B14F3A | #F1A68D |
 | Violet | `--violet` | #715B88 | #C5AEDF |
 
-Jade identifies primary actions, progress and selection. Violet can show prior study. Terracotta supports retry feedback. Pair color with text, checkmarks or explicit state labels. Use **Light** as the initial theme and remember the learner’s selection.
+Jade identifies primary actions, progress and selection. Violet can show prior study. Terracotta supports retry feedback. Pair color with text, checkmarks or explicit state labels. Use **Light** as the initial theme and remember the learner’s selection. Appearance gives **Light** and **Dark** equal-width columns and 44 px buttons. Theme changes crossfade over 240 ms with a CSS color transition fallback. Reduced motion switches the theme immediately.
 
 ## Typography
 
@@ -87,8 +87,8 @@ For additional courses, select fonts by script and load the needed families. Tes
 ## Brand, navigation and motion
 
 - **Hello.** The English wordmark sits beside a waving hand emoji. Hover or keyboard focus triggers a short wave. The title slides upward and the greeting rises into view. Mandarin stacks 你好 over *nǐ hǎo*. On touch, tap to reveal the greeting briefly. Keep the accessible name stable. [Brand component](../app/components/studio/Brand.vue)
-- **Collapse.** Place the button at the end of the brand row. Fade the labels, slide the control toward the hand and narrow the rail. When collapsed, the hand remains clickable. Hover or focus reveals the expand icon. Keep navigation and tutorial access available throughout. [Navigation component](../app/components/studio/Navigation.vue)
-- **Language.** The picker shows the current course and script. Selecting the current language closes it. Mandarin is the only released choice. FigCraft previews switching to a separate French course, with its own greeting and progress.
+- **Collapse.** The button moves from the end of the brand row to a dedicated spot below the hand, with a short divider beneath it. The labels fade and the checklist folds away. The primary links keep their positions and the controls keep their heights. The compact rail centers the icons, including the local-save status. Hover or keyboard focus reveals the label and any shortcut in a tooltip. [Navigation component](../app/components/studio/Navigation.vue)
+- **Language.** The picker shows the China flag, Mandarin and Simplified Chinese. The chevron turns upward when the picker opens. The rail and phone header use the flag alone in compact mode. Selecting the current language closes the picker. Mandarin is the only released choice. FigCraft previews switching to a separate French course, with its own greeting and progress. [Language component](../app/components/studio/Language.vue)
 - **Timing.** Use 150 ms for quick feedback, 240 ms for normal transitions and 320 ms for the rail. The wave lasts 650 ms. The shared easing is `cubic-bezier(.22, .7, .24, 1)`. Page transitions finish leaving before the next view enters. Respect reduced-motion preferences and keep all actions accessible without animation.
 
 The motion references are [text states swap](https://transitions.dev/detail.html?t=text-states-swap), [sidebar collapse](https://transitions.dev/detail.html?t=sidebar-collapse) and the [Transitions library](https://transitions.dev/library.html).

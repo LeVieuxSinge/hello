@@ -66,5 +66,5 @@ watch(searchOpen, (open) => {
 </template>
 
 <style scoped>
-.results { display: grid; gap: 10px; max-height: 48dvh; overflow-y: auto; }
+.results { display: grid; gap: 10px; max-height: 48dvh; overflow-y: auto; scrollbar-width: thin; }
 </style>

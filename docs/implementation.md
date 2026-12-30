@@ -47,6 +47,8 @@ Use app-relative route strings in Vue. Nuxt adds the base path. Development uses
 
 The `github-pages` Nitro preset prerenders the explicit `contentRoutes` list with link crawling disabled and errors treated as failures. The first build has 28 content routes. Query strings represent states within those pages. Nuxt also generates payloads and fallback pages. Add new dynamic content to the manifest and verify direct visits and refreshes.
 
+The [navigation data](../shared/data/studio.ts) supplies the five primary links and their shortcut letters. [Navigation](../app/components/studio/Navigation.vue) adds Settings on desktop and uses the same destinations for keyboard navigation. [RailHint](../app/components/studio/RailHint.vue) uses Nuxt UI tooltips so the labels can extend past the scrolling sidebar. The [studio composable](../app/composables/studio/index.ts) wraps the Nuxt color mode change in a browser view transition when supported and motion is enabled.
+
 ## From a page to a saved answer
 
 1. The app shell provides learning and pronunciation services once. Views consume them with `useLearning()` and `usePronunciation()`.

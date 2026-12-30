@@ -21,6 +21,8 @@ Access is free without accounts or subscriptions. Learning stays voluntary. Ther
 | **Progress** | Shows lesson completion, per-activity status, studied words, practiced characters, attempt counts and the first lesson milestone. Open an activity or undo a skip here. |
 | **Settings** | Choose theme, reading aids, voice, playback speed and autoplay. Replay the guide, read the local-storage explanation or confirm a reset. |
 
+Press **G** and then the displayed letter within one second to switch views. Use **H** for Home, **L** for Learn, **B** for Library, **P** for Practice, **R** for Progress and **S** for Settings. The expanded sidebar shows each sequence beside its destination. On the icon rail, hover or focus a link to see its shortcut. Text entry and open dialogs suspend these shortcuts.
+
 The [dashboard](../app/pages/index.vue) waits for local state before displaying personal information. A new learner sees **Welcome to Hello** and **Start lesson**. The paper card for 茶 (chá, tea) opens the word detail. The empty review and saved sections explain how to populate them.
 
 After some work, **Continue lesson** shows the current activity and the progress bar. A learner with saved words can also see **Welcome back.** before starting a lesson. A finished lesson offers **Replay lesson**, **Review words** and the first-lesson milestone. The dashboard shows up to three saved words, with the full list in the Library.

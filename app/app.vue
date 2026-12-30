@@ -14,10 +14,6 @@ watch(() => route.path, () => {
 <template>
     <UApp>
         <NuxtRouteAnnouncer />
-        <a
-            class="skip-link"
-            href="#main"
-        >Skip to content</a>
         <div class="studio">
             <StudioNavigation />
             <div

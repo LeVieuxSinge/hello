@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { language } from "#shared/data/mandarin";
 
+defineProps<{ compact?: boolean }>();
 const waving = shallowRef(false);
 const greeting = language.greeting;
 const idle = useTimeoutFn(() => {
@@ -21,7 +22,7 @@ function reset() {
 <template>
     <button
         class="brand"
-        :class="{ waving }"
+        :class="{ waving, compact }"
         type="button"
         :aria-label="`Hello, ${greeting.text} (${greeting.pinyin})`"
         @click="wave"
@@ -56,17 +57,29 @@ function reset() {
     gap: 8px;
     height: 44px;
     width: 140px;
+    overflow: hidden;
     border-radius: 10px;
     text-align: left;
+    transition: width var(--rail) var(--ease);
 }
+.brand.compact { width: 48px; }
 .hand {
     font-size: 31px;
-    width: 40px;
+    width: 48px;
+    flex: none;
     text-align: center;
     transform-origin: 72% 76%;
     line-height: 1;
 }
-.words { position: relative; width: 88px; height: 44px; overflow: hidden; }
+.words {
+    position: relative;
+    flex: none;
+    width: 84px;
+    height: 44px;
+    overflow: hidden;
+    transition: opacity var(--fast) var(--fast);
+}
+.compact .words { opacity: 0; transition-delay: 0ms; }
 .name, .greeting {
     position: absolute;
     inset: 0;

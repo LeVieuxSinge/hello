@@ -10,25 +10,30 @@ const open = shallowRef(false);
         v-model:open="open"
         :content="{ align: compact ? 'end' : 'start', sideOffset: 8 }"
     >
-        <button
-            type="button"
-            class="language"
-            :class="{ compact }"
-            :aria-label="`Learning language, ${language.name}`"
+        <StudioRailHint
+            :disabled="!compact || open"
+            :text="`${language.name} · ${language.script}`"
         >
-            <span
-                class="badge hanzi"
-                lang="zh-Hans"
-            >汉</span>
-            <span class="language-text">
-                <strong>{{ language.name }}</strong>
-                <span class="muted small">{{ language.script }}</span>
-            </span>
-            <UIcon
-                name="i-lucide-chevron-down"
-                class="size-4"
-            />
-        </button>
+            <button
+                type="button"
+                class="language"
+                :class="{ compact, open }"
+                :aria-label="`Learning language, ${language.name}`"
+            >
+                <span
+                    class="flag"
+                    aria-hidden="true"
+                />
+                <span class="language-text">
+                    <strong>{{ language.name }}</strong>
+                    <span class="muted small">{{ language.script }}</span>
+                </span>
+                <UIcon
+                    name="i-lucide-chevron-down"
+                    class="chevron size-4"
+                />
+            </button>
+        </StudioRailHint>
 
         <template #content>
             <div class="picker">
@@ -47,9 +52,9 @@ const open = shallowRef(false);
                     @click="open = false"
                 >
                     <span
-                        class="badge hanzi"
-                        lang="zh-Hans"
-                    >汉</span>
+                        class="flag"
+                        aria-hidden="true"
+                    />
                     <span class="language-text">
                         <strong>{{ language.name }}</strong>
                         <span class="muted small">{{ language.script }}</span>
@@ -69,23 +74,65 @@ const open = shallowRef(false);
 
 <style scoped>
 .language {
-    background: var(--jade-soft);
+    position: relative;
     width: 100%;
-    height: 64px;
-    display: flex;
+    height: 56px;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 16px;
     align-items: center;
-    gap: 9px;
-    padding: 10px;
-    color: var(--jade-text);
+    padding-right: 10px;
+    color: var(--muted);
     border-radius: 13px;
     text-align: left;
-    transition: filter var(--fast);
 }
-.language:hover { filter: brightness(.97); }
-.badge { display: grid; place-items: center; width: 32px; height: 32px; background: var(--surface); border-radius: 10px; font-size: 18px; flex: none; }
-.language-text { flex: 1; display: grid; gap: 2px; white-space: nowrap; }
+.language::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--control-shadow);
+    transition: inset var(--rail) var(--ease), border-color var(--fast), background-color var(--fast);
+}
+.language:is(:hover, .open)::before { border-color: var(--control-border); }
+.language.open::before, .picker .language::before { background: var(--jade-soft); }
+.language > * { position: relative; }
+.flag {
+    justify-self: center;
+    width: 30px;
+    height: 20px;
+    border-radius: 4px;
+    background: #de2910;
+    color: #ffde00;
+    font-family: system-ui, sans-serif;
+    line-height: 1;
+}
+.flag::before, .flag::after { content: "★"; position: absolute; }
+.flag::before { top: 0; left: 1px; font-size: 11px; }
+.flag::after {
+    top: 0;
+    left: 9px;
+    font-size: 4px;
+    text-shadow: 2px 3px, 2px 6px, 0 9px;
+}
+.language-text {
+    display: grid;
+    gap: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: opacity var(--fast) var(--fast);
+}
 .language-text strong { color: var(--ink); font-weight: 600; }
-.compact { width: 44px; height: 44px; padding: 6px; }
-.compact .language-text, .compact > :last-child { display: none; }
+.chevron { transition: transform var(--normal) var(--ease), opacity var(--fast) var(--fast); }
+.open .chevron { transform: rotate(180deg); }
+.compact::before { inset-block: 4px; }
+.compact .language-text, .compact .chevron { opacity: 0; transition-delay: 0ms; }
 .picker { width: min(304px, calc(100vw - 32px)); padding: 16px; display: grid; gap: 14px; }
+.picker .language { color: var(--jade-text); grid-template-columns: 48px minmax(0, 1fr) 20px; }
+@media (max-width: 760px) {
+    .compact { width: 40px; height: 40px; grid-template-columns: 40px; padding: 0; }
+    .compact::before { inset: 0; }
+    .compact .language-text, .compact .chevron { display: none; }
+}
 </style>

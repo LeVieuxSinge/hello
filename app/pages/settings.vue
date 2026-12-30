@@ -32,12 +32,11 @@ function resetData() {
                 <div class="stack">
                     <section class="card">
                         <h2>Appearance</h2>
-                        <div class="actions mt-4">
+                        <div class="appearance mt-4">
                             <UButton
                                 v-for="mode in ['Light', 'Dark']"
                                 :key="mode"
-                                class="min-w-28"
-                                :class="(mode === 'Dark') === dark ? 'action-soft' : 'text-action'"
+                                :icon="mode === 'Dark' ? 'i-lucide-moon' : 'i-lucide-sun'"
                                 :aria-pressed="(mode === 'Dark') === dark"
                                 @click="(mode === 'Dark') !== dark && toggleTheme()"
                             >
@@ -161,6 +160,22 @@ function resetData() {
 
 <style scoped>
 .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.appearance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.appearance button {
+    height: 44px;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--muted);
+    background: var(--surface);
+}
+.appearance button:hover { border-color: var(--control-border); }
+.appearance button[aria-pressed="true"] {
+    color: var(--jade-text);
+    background: var(--jade-soft);
+    border-color: var(--control-border);
+    box-shadow: var(--control-shadow);
+}
 .preference-list > * { padding-block: 16px; border-bottom: 1px solid var(--line); }
 .preference-list > :last-child { padding-bottom: 0; border: 0; }
 .preference-list .small { margin-top: 4px; }

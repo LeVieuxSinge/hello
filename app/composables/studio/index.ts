@@ -5,7 +5,16 @@ export function useStudio() {
     const dark = computed(() => colorMode.value === "dark");
 
     function toggleTheme() {
-        colorMode.preference = dark.value ? "light" : "dark";
+        const next = dark.value ? "light" : "dark";
+        function change() {
+            colorMode.preference = next;
+        }
+
+        if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            change();
+            return;
+        }
+        document.startViewTransition(change);
     }
 
     function showGuide(index = 0) {

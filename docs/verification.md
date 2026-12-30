@@ -47,19 +47,21 @@ The Linux workflow installs browser dependencies with `--with-deps`. The browser
 | [Output check](../scripts/check-output.mjs) | Generated paths, titles, local assets, fonts, notices, `.nojekyll`, duplicate base paths and prohibited audio and script files |
 | [Route check](../scripts/check-routes.mjs) | Direct requests under `/hello/`, linked resources and expected 404 responses for invalid paths and incorrect case |
 | [Lesson browser tests](../tests/browser/lesson.spec.ts) | Lesson, grammar, draft reload, prior study, replay, review, tutorial, favorites, tabs and missing capabilities |
-| [Studio browser tests](../tests/browser/studio.spec.ts) | Language picker, brand, sidebar, handwriting modes, vocabulary, simulated speech, microphone denial and storage failure |
+| [Studio browser tests](../tests/browser/studio.spec.ts) | Language picker, brand, sidebar geometry, tooltips, view shortcuts, theme button sizes, handwriting modes, vocabulary, simulated speech, microphone denial and storage failure |
 
 ## First-build verification record
 
-This record covers the local first build on `feature/revamp-2026`. Update it when later work changes the results. The counts describe that build and will grow with the course.
+This record covers the local first build on `feature/revamp-2026`. The sidebar and appearance changes were checked on Windows with Node 24.15.0 and pnpm 12.6.0.
 
 | Area | Result |
 | --- | --- |
 | Install, lint, typecheck and generation | Passed locally |
 | Unit tests | 4 passed |
 | Content, output and routes | 13 study targets, 7 activities, 28 content routes, 361 generated paths and 48 linked resources checked |
-| Browser tests | 21 passed across Chromium, Firefox and mobile WebKit |
-| Responsive review | All 28 routes checked at 320, 390, 760, 768, 900, 1024, 1150, 1280 and 1440 px. The final layout sweep found no horizontal overflow. |
+| Browser tests | `pnpm test:browser` passed all 24 tests across Chromium 161, Firefox 162 and mobile WebKit 27.2 |
+| Sidebar motion | Chromium sampled both directions at 1440 × 1024, 1280 × 768, 1280 × 720 and 768 × 600. Control heights stayed fixed and primary links moved less than 0.1 px vertically. Verified all six shortcuts and the compact tooltips. |
+| Appearance and scrolling | Chromium recorded 240 ms crossfades in both directions and immediate switches with reduced motion. The Library workspace scrolled with a thin, translucent thumb on a transparent track. |
+| Responsive review | The first build covered all 28 routes at 320, 390, 760, 768, 900, 1024, 1150, 1280 and 1440 px. The sidebar update rechecked all six main views in Chromium at those widths except 1150 px, with both sidebar states above 760 px. Neither sweep found horizontal page or workspace overflow. |
 | Speech and microphone | Simulated Mandarin voice at normal and slow speeds. Tested unavailable speech, microphone denial and missing recording support. |
 | Publishing | Static build validated locally. Live GitHub Pages deployment remains open. |
 

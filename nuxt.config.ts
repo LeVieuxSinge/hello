@@ -5,7 +5,7 @@ export default defineNuxtConfig({
     modules: ["@nuxt/eslint", "@nuxt/ui", "@vueuse/nuxt"],
     ssr: true,
     imports: { dirs: ["composables/*/index.ts"] },
-    devtools: { enabled: false },
+    devtools: { enabled: true },
     app: {
         baseURL: process.env.NUXT_APP_BASE_URL ?? (process.env.NODE_ENV === "production" ? "/hello/" : "/"),
         head: {
