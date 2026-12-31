@@ -78,7 +78,7 @@
         --ui-border-accented: var(--color-control);
         --ui-radius: 0.75rem;
         scrollbar-width: thin;
-        scrollbar-color: color-mix(in srgb, var(--ui-text-muted) 40%, transparent) transparent;
+        scrollbar-color: color-mix(in srgb, var(--ui-text-muted) 30%, transparent) transparent;
     }
 
     .dark {
@@ -116,17 +116,13 @@
 
     @supports not (scrollbar-color: auto) {
         ::-webkit-scrollbar { @apply size-2; }
-        ::-webkit-scrollbar-thumb { @apply rounded-full border-2 border-transparent bg-muted-ink/40 bg-clip-padding; }
+        ::-webkit-scrollbar-thumb { @apply rounded-full border-2 border-transparent bg-muted-ink/30 bg-clip-padding hover:bg-muted-ink/60; }
     }
 
     ::view-transition-group(root) { animation-duration: 240ms; }
     @supports not selector(::view-transition-group(root)) {
         body, main, section, article, aside, button, a { @apply transition-colors duration-240; }
     }
-}
-
-@utility scrollbar-thin {
-    scrollbar-width: thin;
 }
 
 @layer components {

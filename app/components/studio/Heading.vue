@@ -20,7 +20,6 @@ const finished = computed(() => state.value.guide.length === guide.length);
                 {{ subtitle }}
             </p>
         </div>
-        <StudioActions class="ms-auto max-desktop:hidden" />
         <UButton
             v-if="showGuide"
             variant="soft"

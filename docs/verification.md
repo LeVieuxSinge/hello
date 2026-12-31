@@ -49,7 +49,7 @@ The Linux workflow installs browser dependencies with `--with-deps`. The browser
 | [Output check](../scripts/check-output.mjs) | Generated paths, titles, local assets, fonts, notices, `.nojekyll`, duplicate base paths and prohibited audio and script files |
 | [Route check](../scripts/check-routes.mjs) | Direct requests under `/hello/`, linked resources, generated image sources and density variants, and expected 404 responses |
 | [Lesson browser tests](../tests/browser/lesson.spec.ts) | Lesson, grammar, draft reload, prior study, replay, review, tutorial, favorites, tabs and missing capabilities |
-| [Studio browser tests](../tests/browser/studio.spec.ts) | Language picker, brand, sidebar geometry, checklist, tooltips, command palette, view shortcuts, theme button sizes, voice and speed menus, handwriting, simulated speech, microphone denial and local storage status |
+| [Studio browser tests](../tests/browser/studio.spec.ts) | Language picker, brand, sidebar geometry, checklist, shortcut visibility, tooltips, palette scrolling, view shortcuts, theme button sizes, voice and speed menus, handwriting, simulated speech, microphone denial and local storage status |
 
 ## First-build verification record
 
@@ -82,6 +82,14 @@ Chromium checked the nine views listed in the earlier responsive review at the s
 
 After tightening the menu spacing on short screens, the three navigation tests passed again. Chromium verified that the sidebar fit without scrolling at 761 × 600, 768 × 600, 1280 × 720, 768 × 756, 1280 × 768 and 1440 × 1024 with the default checklist state.
 
+### Navigation, keyboard hints and scrolling
+
+The frozen lockfile install with `--ignore-scripts`, `pnpm exec nuxt prepare`, lint, type checking, all 4 unit tests, content validation and static generation passed. The output and route checks covered 363 generated paths, 28 pages and 66 linked resources under `/hello/`. The build reported the earlier CSS sourcemap, external Nitro import and chunk size warnings. The largest client script was 637,477 bytes.
+
+All 27 Playwright tests passed in Chromium, Firefox and mobile WebKit. The suite checked that expanded links omit keycaps, compact tooltips show shortcuts, the palette keeps its search field visible while navigating results, and theme searches reach Settings. The theme persisted on reload.
+
+Chromium checked the dashboard and palette at ten widths from 320 to 1440 px. Both sidebar widths fit at 761 × 600 and 768 × 600. At 768 × 360, the guide scrolled to the next step. The workspace thumb widened to 6 px on hover, moved the page when dragged and disappeared after idle time. The [design screenshots](design.md#current-screens) show the revised spacing.
+
 The mobile browser project emulates an iPhone viewport. Physical iOS and Android playback, successful microphone capture and actual voice quality still require device checks. The browser tests exercise handwriting mode switches and recognition. Complete a manual trace and memory attempt before release.
 
 ## Learner acceptance checks
@@ -93,7 +101,7 @@ Use fresh browser profiles for independent learners and a single profile for tab
 3. **Drafts.** Place 我 and 想要 in the final order, reload and verify both tiles. Try an incorrect order, remove or undo a tile and finish. The recap shows the full exchange. Replay retains one lesson milestone.
 4. **Prior study.** In a second profile, choose activity 5. Check 4 previously studied and 0 completed here after reload. Finish and check 4 and 3. Complete activity 2 and check 3 and 4. Undo a skip and check that the lesson reopens. Verify the first profile’s history is intact.
 5. **Library and review.** Find tea with `tea`, `茶`, `chá` and `cha` in the Library and command palette. Press Enter to open the first palette result. Save it, add it to review and study it in the lesson. Confirm one review entry. Remove the favorite and verify the review entry remains. Rate an item **Practice again** and check it returns in the current set.
-6. **Settings and storage.** Toggle pinyin, translations, appearance and sidebar width. Select a voice and speed. Check the example preview and reload. Edit in two tabs and confirm both changes persist. Try a blocked database and a failed write. Check the storage message on Progress and confirm session-only study remains possible. Cancel a reset, then test a confirmed reset in a disposable profile.
+6. **Settings and storage.** Toggle pinyin, translations and sidebar width. Change the theme in Settings → Appearance. Select a voice and speed. Check the example preview and reload. Edit in two tabs and confirm both changes persist. Try a blocked database and a failed write. Check the storage message on Progress and confirm session-only study remains possible. Cancel a reset, then test a confirmed reset in a disposable profile.
 7. **Audio.** Test a real Mandarin voice, slow playback, alternate voices, no voice and permission denial. Record, stop, replay, replace and discard a clip. Leave while recording and check the microphone is released. Confirm recording data stays outside the saved state and public artifact.
 8. **Writing and accessibility.** Watch, trace and write 茶 from memory. Try the recognition alternative using a keyboard. Check focus order, screen-reader labels, feedback announcements, 200% zoom, reduced motion, color contrast and touch targets. Verify both themes and full mobile scrolling.
 9. **Content.** Review the English instructions, translations, pinyin, contextual pronunciation, distractors and feedback with a Mandarin-fluent reviewer. Verify sources and licenses. Include a short visit and a longer multi-lesson session as the course grows.

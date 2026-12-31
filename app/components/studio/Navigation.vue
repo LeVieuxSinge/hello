@@ -4,19 +4,19 @@ import { tv } from "tailwind-variants";
 
 const sidebar = tv({
     slots: {
-        root: "sticky top-0 -my-3 hidden h-dvh w-68 shrink-0 flex-col self-start overflow-x-hidden overflow-y-auto px-4 py-5 transition-[width] duration-320 ease-studio [scrollbar-width:none] *:shrink-0 desktop:flex [@media(max-height:820px)]:py-3",
-        header: "relative mb-6 h-11 transition-[margin-bottom] duration-320 ease-studio after:pointer-events-none after:absolute after:top-23 after:start-2 after:h-px after:w-8 after:bg-line after:opacity-0 after:transition-opacity",
+        root: "-my-3 hidden h-dvh w-68 shrink-0 self-start transition-[width] duration-320 ease-studio desktop:flex",
+        header: "relative mb-6 h-11 transition-[margin-bottom] duration-320 ease-studio after:pointer-events-none after:absolute after:top-23 after:start-2 after:h-px after:w-8 after:bg-line after:opacity-0 after:transition-opacity [@media(max-height:820px)]:mb-4",
         toggle: "absolute top-0 end-0 grid h-11 w-12 place-items-center rounded-sm text-muted transition-[top,background-color,color] duration-320 ease-studio hover:bg-jade-soft hover:text-jade-text focus-visible:bg-jade-soft",
-        heading: "mt-5.5 mb-1.5 h-5 px-3.5 text-[13px] leading-5 tracking-normal text-muted transition-[height,margin] duration-320 ease-studio [@media(max-height:610px)]:mt-4",
+        heading: "mt-5.5 mb-1.5 h-5 px-3.5 text-[13px] leading-5 tracking-normal text-muted transition-[height,margin] duration-320 ease-studio [@media(max-height:820px)]:mt-4",
         label: "whitespace-nowrap transition-opacity delay-150",
     },
     variants: {
         collapsed: {
             true: {
                 root: "w-20",
-                header: "mb-14 after:opacity-100 after:delay-150",
+                header: "mb-14 after:opacity-100 after:delay-150 [@media(max-height:820px)]:mb-13",
                 toggle: "top-11",
-                heading: "mt-4 mb-0 h-0",
+                heading: "mt-4 mb-0 h-0 overflow-hidden [@media(max-height:820px)]:mt-2",
                 label: "opacity-0 delay-0",
             },
         },
@@ -70,110 +70,103 @@ useEventListener("keydown", (event: KeyboardEvent) => {
 </script>
 
 <template>
-    <aside
+    <AppScrollArea
+        as="aside"
         :class="rail.root()"
         aria-label="Learning studio"
     >
-        <div :class="rail.header()">
-            <StudioRailHint
-                text="Hello · 你好 (nǐ hǎo)"
-                :disabled="!collapsed"
-            >
-                <StudioBrand :compact="collapsed" />
-            </StudioRailHint>
-            <StudioRailHint
-                text="Expand sidebar"
-                :disabled="!collapsed"
-            >
-                <button
-                    :class="rail.toggle()"
-                    :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-                    :aria-expanded="!collapsed"
-                    type="button"
-                    @click="toggle"
-                >
-                    <UIcon
-                        :name="collapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'"
-                        class="size-5"
-                    />
-                </button>
-            </StudioRailHint>
-        </div>
-        <StudioLanguage :compact="collapsed" />
-        <StudioRailHint
-            text="Search"
-            :keys="['meta', 'K']"
-            :disabled="!collapsed"
-        >
-            <UButton
-                color="neutral"
-                variant="outline"
-                icon="i-lucide-search"
-                class="mt-3 h-12 justify-start gap-3 overflow-hidden px-3.5"
-                aria-label="Search"
-                aria-haspopup="dialog"
-                @click="searchOpen = true"
-            >
-                <span :class="rail.label()">Search</span>
-                <span
-                    :class="rail.label({ class: 'ms-auto flex gap-1' })"
-                    aria-hidden="true"
-                >
-                    <UKbd value="meta" />
-                    <UKbd value="K" />
-                </span>
-            </UButton>
-        </StudioRailHint>
-        <nav
-            class="flex grow flex-col gap-1"
-            aria-label="Primary"
-        >
-            <h2
-                :class="rail.heading()"
-                :aria-hidden="collapsed"
-            >
-                <span :class="rail.label()">Main menu</span>
-            </h2>
-            <template
-                v-for="item in destinations"
-                :key="item.path"
-            >
-                <StudioChecklist
-                    v-if="item === settingsLink"
-                    :collapsed="collapsed"
-                    class="mt-auto mb-2"
-                />
+        <div class="flex min-h-full flex-col px-4 py-5 *:shrink-0 [@media(max-height:820px)]:py-3">
+            <div :class="rail.header()">
                 <StudioRailHint
-                    :text="item.name"
-                    :keys="['G', item.shortcut]"
+                    text="Hello · 你好 (nǐ hǎo)"
                     :disabled="!collapsed"
                 >
-                    <NuxtLink
-                        :to="item.path"
-                        :class="navigationLink({ selected: active(item.path) })"
-                        :aria-current="active(item.path) ? 'page' : undefined"
-                        :aria-label="item.name"
-                        :aria-description="`Press G then ${item.shortcut}`"
+                    <StudioBrand :compact="collapsed" />
+                </StudioRailHint>
+                <StudioRailHint
+                    text="Expand sidebar"
+                    :disabled="!collapsed"
+                >
+                    <button
+                        :class="rail.toggle()"
+                        :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+                        :aria-expanded="!collapsed"
+                        type="button"
+                        @click="toggle"
                     >
                         <UIcon
-                            :name="item.icon"
-                            class="size-5 shrink-0"
+                            :name="collapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'"
+                            class="size-5"
                         />
-                        <span :class="rail.label()">{{ item.name }}</span>
-                        <kbd
-                            :class="rail.label({ class: 'ms-auto rounded-[6px] border border-default px-1.25 font-sans text-[11px] leading-4.5 font-medium tracking-[.04em] text-muted' })"
-                            aria-hidden="true"
-                        >G {{ item.shortcut }}</kbd>
-                    </NuxtLink>
+                    </button>
                 </StudioRailHint>
-            </template>
-        </nav>
-    </aside>
-
-    <header class="flex items-center justify-between px-3 pb-3.5 max-[359px]:px-1 desktop:hidden">
-        <StudioBrand />
-        <StudioActions mobile />
-    </header>
+            </div>
+            <StudioLanguage :compact="collapsed" />
+            <StudioRailHint
+                text="Search"
+                :keys="['meta', 'K']"
+                :disabled="!collapsed"
+            >
+                <UButton
+                    color="neutral"
+                    variant="ghost"
+                    icon="i-lucide-search"
+                    :class="navigationLink({ class: 'mt-4 justify-start bg-transparent text-[15px]' })"
+                    aria-label="Search"
+                    aria-keyshortcuts="Control+K Meta+K"
+                    aria-haspopup="dialog"
+                    @click="searchOpen = true"
+                >
+                    <span :class="rail.label()">Search</span>
+                    <AppKbd
+                        :keys="['meta', 'K']"
+                        :class="rail.label({ class: 'ms-auto' })"
+                        aria-hidden="true"
+                    />
+                </UButton>
+            </StudioRailHint>
+            <nav
+                class="flex grow flex-col gap-1"
+                aria-label="Primary"
+            >
+                <h2
+                    :class="rail.heading()"
+                    :aria-hidden="collapsed"
+                >
+                    <span :class="rail.label()">Main menu</span>
+                </h2>
+                <template
+                    v-for="item in destinations"
+                    :key="item.path"
+                >
+                    <StudioChecklist
+                        v-if="item === settingsLink"
+                        :collapsed="collapsed"
+                        class="mt-auto mb-2"
+                    />
+                    <StudioRailHint
+                        :text="item.name"
+                        :keys="['G', item.shortcut]"
+                        :disabled="!collapsed"
+                    >
+                        <NuxtLink
+                            :to="item.path"
+                            :class="navigationLink({ selected: active(item.path) })"
+                            :aria-current="active(item.path) ? 'page' : undefined"
+                            :aria-label="item.name"
+                            :aria-description="`Press G then ${item.shortcut}`"
+                        >
+                            <UIcon
+                                :name="item.icon"
+                                class="size-5 shrink-0"
+                            />
+                            <span :class="rail.label()">{{ item.name }}</span>
+                        </NuxtLink>
+                    </StudioRailHint>
+                </template>
+            </nav>
+        </div>
+    </AppScrollArea>
     <nav
         class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-default bg-panel pb-[env(safe-area-inset-bottom)] desktop:hidden"
         aria-label="Mobile navigation"

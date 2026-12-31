@@ -61,7 +61,7 @@ function toggle(open: boolean) {
                     <UIcon
                         name="i-lucide-chevron-down"
                         class="size-4 shrink-0 text-muted transition-transform"
-                        :class="{ 'ms-auto': finished, 'rotate-180': open, 'opacity-0': collapsed }"
+                        :class="{ 'ms-auto': finished, 'rotate-180': !open, 'opacity-0': collapsed }"
                     />
                 </button>
             </StudioRailHint>

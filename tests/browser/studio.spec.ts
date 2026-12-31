@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("navigation, language picker, theme and practice screens", async ({ page, isMobile }) => {
+test("navigation, language picker, shortcuts and practice screens", async ({ page, isMobile }) => {
     await page.goto("./");
+    await expect(page.getByRole("button", { name: /Switch to (light|dark) mode/ })).toHaveCount(0);
     const brand = page.getByRole("button", { name: /^Hello,/ });
     await brand.click();
     await expect(brand.getByText("你好", { exact: true })).toBeInViewport();
@@ -14,6 +15,8 @@ test("navigation, language picker, theme and practice screens", async ({ page, i
         const search = rail.getByRole("button", { name: "Search", exact: true });
         const checklist = rail.getByRole("button", { name: /Get Started/ });
         const controls = picker.or(rail.getByRole("link")).or(checklist).or(search);
+        await expect(rail.getByRole("link").locator("kbd")).toHaveCount(0);
+        await expect(search.locator("kbd")).toHaveCount(2);
         await expect(rail.getByRole("status")).toHaveCount(0);
         const tallScreen = page.viewportSize()!.height >= 756;
         await expect(checklist).toHaveAttribute("aria-expanded", String(tallScreen));
@@ -71,6 +74,11 @@ test("the command palette groups destinations, prioritizes exact words and chang
     for (const group of ["Navigation", "Quick settings", "Courses & lessons", "Rules", "Words", "Practice tools"]) {
         await expect(palette.getByText(group, { exact: true })).toBeAttached();
     }
+    await search.press("End");
+    await expect(options.last()).toBeInViewport();
+    await expect(search).toBeInViewport();
+    await search.press("Home");
+    await expect(options.first()).toBeInViewport();
     for (const query of ["茶", "tea", "chá", "cha"]) {
         await search.fill(query);
         await expect(options.first()).toContainText("茶");
@@ -83,13 +91,11 @@ test("the command palette groups destinations, prioritizes exact words and chang
     await palette.getByRole("option", { name: /Show pinyin/ }).click();
     await expect(palette).toBeHidden();
     await page.keyboard.press("Control+k");
-    await search.fill("settings");
+    await search.fill("dark");
+    await expect(options).toHaveCount(1);
     await palette.getByRole("option", { name: /Settings/ }).click();
     await expect(page.getByRole("switch", { name: "Show pinyin" })).not.toBeChecked();
-    await page.keyboard.press("Control+k");
-    await search.fill("dark");
-    await palette.getByRole("option", { name: /Switch to dark/ }).click();
-    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
     await page.keyboard.press("Control+k");
     await search.fill("progress");
     await palette.getByRole("option", { name: /Progress/ }).click();

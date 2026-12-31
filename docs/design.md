@@ -6,6 +6,8 @@
 
 Hello opens into a quiet workspace. Warm ivory, paper and jade give the light theme a book-like quality. Near-black charcoal and neutral gray form the dark theme. The lesson is the strongest visual element. Reading and pronunciation stay close to the language being studied.
 
+**“I like when things breath.”** Give every screen room to breathe. Leave clear space around text, icons and borders. Keep related controls close and use wider gaps between groups. When a layout feels crowded, remove repeated labels or actions before reducing padding.
+
 The editable reference is **Hello Learning App - Design.figcraft**, page **Hello · Learning studio**. The [source index](sources.md#design-files) identifies the file and original concepts. The [theme stylesheet](../app/assets/css/main.css) and [app shell](../app/app.vue) define the current implementation.
 
 ## Current screens
@@ -32,12 +34,13 @@ Desktop captures use 1440 × 1024. Phone captures use a 390 × 844 viewport. Use
 
 ## Layout
 
-- **Desktop.** The sidebar sits directly on the canvas. The raised workspace has a 12 px inset on the top, right and bottom, a fine border, soft shadow and 24 px corners. The content column centers within a 1204 px maximum width. The workspace scrolls independently. A thin, translucent thumb on a clear track follows the theme.
+- **Desktop.** The sidebar sits directly on the canvas. The raised workspace has a 12 px inset on the top, right and bottom, a fine border, soft shadow and 24 px corners. The content column centers within a 1204 px maximum width. The workspace scrolls independently.
+- **Scrolling.** Use a transparent overlay track with a 4 px rounded thumb that widens to 6 px on hover. Leave space between the thumb and the content. The workspace, sidebar and guide briefly show the thumb on entry or scrolling. The palette keeps its thumb visible for long result lists, below the search field. Keep the key controls and the mobile navigation in view.
 - **Navigation.** The sidebar opens at 272 px and narrows to an 80 px icon rail. Place **Search** between the language picker and **Main menu**. The five primary destinations come first. Anchor the Get Started checklist above Settings. The active link uses a jade icon and label, a fine outline and a slight shadow on the card surface.
-- **Search.** Show a magnifier, label and keyboard shortcut on desktop. Use the magnifier alone on the rail and mobile header. Open a centered, scrollable command palette with group labels, a focused input and a close button. Show the Chinese spelling, pinyin and meaning together for word results.
+- **Search.** Leave 16 px below the language picker, then align the magnifier and label with the navigation rows. Use a transparent background and the same hover treatment as the links. Show the Search shortcut in the expanded sidebar. Show destination shortcuts inside the command palette and in compact rail tooltips. Keep the search field and close button visible as results scroll. Show the Chinese spelling, pinyin and meaning together for word results.
 - **Home.** Place the jade lesson card beside Smart Review, followed by three progress metrics. Pair the practice grid with Saved words. Finish with a milestone or a way to resume. Keep the paper vocabulary card clickable.
 - **Lesson.** Keep the activity number, progress, skip and exit controls visible at the start of the page. Place the exercise beside a hint or the recording panel. Show immediate feedback near the answer and keep Back and Continue in predictable positions.
-- **Mobile.** At 760 px and below, use the header for the brand, language, search, appearance and Settings. Use a single scrolling column with an 8 px outer gutter and a 22 px panel radius. Reserve space for the fixed five-item bottom bar and the device’s bottom safe area. The practice grid stays two columns.
+- **Mobile.** At 760 px and below, use the header for the brand, language, search and Settings. Use a single scrolling column with an 8 px outer gutter and a 22 px panel radius. Reserve space for the fixed five-item bottom bar and the device’s bottom safe area. The practice grid stays two columns.
 
 | Width | Layout change |
 | --- | --- |
@@ -71,7 +74,7 @@ The workspace and canvas are distinct surfaces. The sidebar shares the canvas co
 | Terracotta | `text-error` | #B14F3A | #F1A68D |
 | Violet | `text-violet-ink` | #715B88 | #C5AEDF |
 
-Jade identifies primary actions, progress and selection. Violet can show prior study. Terracotta supports retry feedback. Pair color with text, checkmarks or explicit state labels. Use **Light** as the initial theme and remember the learner’s selection. Appearance gives **Light** and **Dark** equal-width columns and 44 px buttons. Theme changes crossfade over 240 ms with a CSS color transition fallback. Reduced motion switches the theme immediately.
+Jade identifies primary actions, progress and selection. Violet can show prior study. Terracotta supports retry feedback. Pair color with text, checkmarks or explicit state labels. Use **Light** as the initial theme and remember the learner’s selection. Keep the **Light** and **Dark** controls in **Settings → Appearance** only. Give them equal-width columns and 44 px buttons. Theme changes crossfade over 240 ms with a CSS color transition fallback. Reduced motion switches the theme immediately.
 
 ## Typography
 
@@ -89,8 +92,8 @@ For additional courses, select fonts by script and load the needed families. Tes
 ## Brand, navigation and motion
 
 - **Hello.** The English wordmark sits beside a waving hand emoji. Hover or keyboard focus triggers a short wave. The title slides upward and the greeting rises into view. Mandarin stacks 你好 over *nǐ hǎo*. On touch, tap to reveal the greeting briefly. Keep the accessible name stable. [Brand component](../app/components/studio/Brand.vue)
-- **Collapse.** The button moves from the end of the brand row to a dedicated spot below the hand, with a short divider beneath it. The labels fade and the checklist folds away. The primary links keep their positions and the controls keep their heights. The compact rail centers the icons, including the local-save status. Hover or keyboard focus reveals the label and any shortcut in a tooltip. [Navigation component](../app/components/studio/Navigation.vue)
-- **Language.** The picker shows the China flag, Mandarin and Simplified Chinese. The chevron turns upward when the picker opens. The rail and phone header use the flag alone in compact mode. Selecting the current language closes the picker. Mandarin is the only released choice. FigCraft previews switching to a separate French course, with its own greeting and progress. [Language component](../app/components/studio/Language.vue)
+- **Collapse.** The button moves from the end of the brand row to a dedicated spot below the hand, with a short divider beneath it. The labels fade and the checklist folds away. The controls keep their heights. The compact rail centers the icons. Hover or keyboard focus reveals the label and any shortcut in a tooltip. [Navigation component](../app/components/studio/Navigation.vue)
+- **Language.** The picker shows the China flag, Mandarin and Simplified Chinese. Use a 64 px row with a 60 px flag column, 16 px trailing padding and space between the two labels. The chevron turns upward when the picker opens. The rail and phone header use the flag alone in a 48 px frame. Selecting the current language closes the picker. Mandarin is the only released choice. FigCraft previews switching to a separate French course, with its own greeting and progress. [Language component](../app/components/studio/Language.vue)
 - **Timing.** Use 150 ms for quick feedback, 240 ms for normal transitions and 320 ms for the rail. The wave lasts 650 ms. The shared easing is `cubic-bezier(.22, .7, .24, 1)`. Page transitions finish leaving before the next view enters. Respect reduced-motion preferences and keep all actions accessible without animation.
 
 The motion references are [text states swap](https://transitions.dev/detail.html?t=text-states-swap), [sidebar collapse](https://transitions.dev/detail.html?t=sidebar-collapse) and the [Transitions library](https://transitions.dev/library.html).

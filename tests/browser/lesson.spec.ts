@@ -108,7 +108,9 @@ test("library, guide, theme and a second tab share saved state", async ({ page, 
     for (let i = 0; i < 3; i++) await button(page, "Next").click();
     await button(page, "Done").click();
     await expect(button(page, /Get Started ✓/)).toBeVisible();
-    await button(page, "Switch to dark mode").click();
+    await link(page, /^Settings$/).click();
+    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
     await link(page, /^Library$/).click();
     await page.getByRole("textbox").fill("cha");
     await link(page, /chá/).click();
@@ -125,7 +127,7 @@ test("library, guide, theme and a second tab share saved state", async ({ page, 
     await button(page, "Saved").click();
     await expect(button(page, /In review/)).toBeVisible();
     await page.reload();
-    await expect(button(page, "Switch to light mode")).toBeVisible();
+    await expect(page.locator("html")).toHaveClass(/dark/);
     await expect(button(page, "Save")).toBeVisible();
     await expect(button(page, /In review/)).toBeVisible();
 });

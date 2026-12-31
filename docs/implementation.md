@@ -6,7 +6,7 @@
 
 Hello is a statically generated Nuxt application. The browser runs the learning activities and stores progress. A GitHub Pages deployment needs the generated files and no application server, database service or account system.
 
-The first build uses Nuxt 4, Vue 3, TypeScript, Nuxt UI 4, Tailwind CSS 4, Tailwind Variants, VueUse, Nuxt ESLint, IndexedDB via `idb`, Hanzi Writer and Playwright. Exact dependencies are in [package.json](../package.json) and [pnpm-lock.yaml](../pnpm-lock.yaml). Node 24.15.0 and pnpm 12.6.0 match the deployment workflow.
+The first build uses Nuxt 4, Vue 3, TypeScript, Nuxt UI 4, Reka UI, Tailwind CSS 4, Tailwind Variants, VueUse, Nuxt ESLint, IndexedDB via `idb`, Hanzi Writer and Playwright. Exact dependencies are in [package.json](../package.json) and [pnpm-lock.yaml](../pnpm-lock.yaml). Node 24.15.0 and pnpm 12.6.0 match the deployment workflow.
 
 Follow the Portfolio repository’s organization and coding style. Use typed Vue single-file components with `<script setup lang="ts">`, four-space indentation, double quotes and semicolons in code. Keep shared domain logic independent of the browser. Put feature composables in named folders with exports from `index.ts`. The [Nuxt config](../nuxt.config.ts), [ESLint config](../eslint.config.ts) and [editor settings](../.editorconfig) define the project conventions.
 
@@ -20,6 +20,7 @@ Follow the Portfolio repository’s organization and coding style. Use typed Vue
 | [app/utils/styles.ts](../app/utils/styles.ts) | Shared Tailwind Variants for panels, tones, tiles and feedback |
 | [app/pages](../app/pages/) | File-based routes. Pages compose features and connect route state to the learning model. |
 | [app/components/studio](../app/components/studio/) | Brand, language picker, navigation, header actions, collapsible checklist, tour and command palette |
+| [AppKbd](../app/components/AppKbd.vue) and [AppScrollArea](../app/components/AppScrollArea.vue) | Shared shortcut sequences and scrollable regions |
 | [app/components/learning](../app/components/learning/) | Lesson cards, prompts, choices, feedback, progress, recording, handwriting and practice tiles |
 | [app/components/library](../app/components/library/) | Reusable word cards for the Library and dashboard |
 | [app/composables/learning](../app/composables/learning/index.ts) | IndexedDB, reactive state, local preferences and same-browser tab updates |
@@ -56,6 +57,10 @@ Nuxt UI and the app share Tailwind Variants 3.2.2 and Tailwind Merge 3.7.3. The 
 
 Use [CommandPalette](https://ui.nuxt.com/docs/components/command-palette) in a modal for global actions and [Collapsible](https://ui.nuxt.com/docs/components/collapsible) for the checklist. Keep the Library filter scoped to its current collection. Use the shared theme for option highlights, list spacing and motion. Place layout widths at the call site.
 
+Use `AppKbd` with a `keys` array for visible shortcuts. Each key uses [Nuxt UI Kbd](https://ui.nuxt.com/docs/components/kbd). Use `meta` for the platform modifier and the soft variant on dark tooltips. The expanded sidebar shows the Search shortcut alone.
+
+Use [AppScrollArea](../app/components/AppScrollArea.vue) for app-owned vertical scroll regions. It wraps [Reka UI ScrollArea](https://reka-ui.com/docs/components/scroll-area) and accepts one content root. Give the container a bounded height. Use `sticky-header` for the command palette to reserve space for its input. The workspace resets its viewport to the top when the path changes. Nuxt UI owns the select dropdown viewports, which use the thin native scrollbar colors in `main.css`.
+
 **Review before changing architecture.** Authentication and account management require a hosting and privacy decision. Localized routes require a translation catalogue and a plan for existing links. A Vitest migration would change the unit-test pipeline. Keep the current Node tests for pure functions and use Playwright for browser behavior, with role and name locators where practical.
 
 ## Static routes
@@ -78,7 +83,7 @@ The `github-pages` Nitro preset prerenders the explicit `contentRoutes` list wit
 
 The [navigation data](../shared/data/studio.ts) supplies five primary links for the mobile bar and six destinations including Settings for desktop, keyboard navigation, static route generation and the palette. [RailHint](../app/components/studio/RailHint.vue) uses Nuxt UI tooltips so the labels can extend past the scrolling sidebar. The [studio composable](../app/composables/studio/index.ts) wraps the Nuxt color mode change in a browser view transition when supported and motion is enabled.
 
-The [command palette](../app/components/studio/Search.vue) builds groups from the shared destinations, reading settings, course, activities, words and practice tools. Use `to` for links and `onSelect` for actions. Reuse `preference` and `toggleTheme` for live settings. The palette clears its query on dismissal. The [checklist](../app/components/studio/Checklist.vue) keeps its expanded state in the component and reads completion from the learning record.
+The [command palette](../app/components/studio/Search.vue) builds groups from the shared destinations, reading settings, course, activities, words and practice tools. Use `to` for links and `onSelect` for actions. Reuse `preference` for live reading settings. Theme searches lead to Settings, where `toggleTheme` handles appearance changes. The palette clears its query on dismissal. The [checklist](../app/components/studio/Checklist.vue) keeps its expanded state in the component and reads completion from the learning record.
 
 ## From a page to a saved answer
 

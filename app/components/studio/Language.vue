@@ -4,16 +4,16 @@ import { tv } from "tailwind-variants";
 
 const picker = tv({
     slots: {
-        trigger: "relative grid h-14 w-full grid-cols-[48px_minmax(0,1fr)_16px] items-center rounded-[13px] pe-2.5 text-start text-muted before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-default before:bg-default before:shadow-control before:transition-[inset,border-color,background-color] before:duration-320 before:ease-studio hover:before:border-control",
-        text: "relative grid gap-px overflow-hidden whitespace-nowrap transition-opacity delay-150",
+        trigger: "relative grid h-16 w-full grid-cols-[60px_minmax(0,1fr)_16px] items-center rounded-card pe-4 text-start text-muted before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-default before:bg-default before:shadow-control before:transition-[inset,border-color,background-color] before:duration-320 before:ease-studio hover:before:border-control",
+        text: "relative grid gap-0.5 overflow-hidden whitespace-nowrap transition-opacity delay-150",
         chevron: "relative size-4 transition duration-240 ease-studio",
     },
     variants: {
         compact: {
             true: {
-                trigger: "before:inset-y-1 max-desktop:size-10 max-desktop:grid-cols-[40px] max-desktop:pe-0 max-desktop:before:inset-0",
+                trigger: "grid-cols-[48px_minmax(0,1fr)_0px] pe-0 before:inset-y-2 max-desktop:size-12 max-desktop:grid-cols-[48px] max-desktop:before:inset-0",
                 text: "opacity-0 delay-0 max-desktop:hidden",
-                chevron: "opacity-0 max-desktop:hidden",
+                chevron: "w-0 opacity-0 max-desktop:hidden",
             },
         },
         open: { true: { trigger: "before:border-control before:bg-jade-soft", chevron: "rotate-180" } },
@@ -58,7 +58,7 @@ const styles = computed(() => picker({ compact: props.compact, open: open.value 
         </StudioRailHint>
 
         <template #content>
-            <div class="grid w-[min(304px,calc(100vw-32px))] gap-3.5 p-4">
+            <div class="grid w-[min(320px,calc(100vw-32px))] gap-4 p-5">
                 <div class="flex items-center justify-between gap-2.5">
                     <h3>Learning language</h3>
                     <UButton
@@ -71,7 +71,7 @@ const styles = computed(() => picker({ compact: props.compact, open: open.value 
                 </div>
                 <button
                     type="button"
-                    class="grid h-14 w-full grid-cols-[48px_minmax(0,1fr)_20px] items-center rounded-[13px] border border-default bg-jade-soft pe-2.5 text-start text-jade-text"
+                    class="grid h-16 w-full grid-cols-[60px_minmax(0,1fr)_20px] items-center rounded-card border border-default bg-jade-soft pe-4 text-start text-jade-text"
                     @click="open = false"
                 >
                     <NuxtImg
@@ -81,7 +81,7 @@ const styles = computed(() => picker({ compact: props.compact, open: open.value 
                         alt=""
                         class="justify-self-center rounded"
                     />
-                    <span class="grid gap-px whitespace-nowrap">
+                    <span class="grid gap-0.5 whitespace-nowrap">
                         <strong class="font-semibold text-default">{{ language.name }}</strong>
                         <span class="text-muted text-caption">{{ language.script }}</span>
                     </span>

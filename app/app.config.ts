@@ -2,7 +2,6 @@ const selectSlots = {
     base: "min-h-11 rounded-sm bg-default text-default ring-default focus-visible:ring-primary",
     trailingIcon: "text-muted transition-transform group-data-[state=open]:rotate-180",
     content: "rounded-sm shadow-panel",
-    viewport: "scrollbar-thin",
     item: "min-h-10 items-center before:rounded-[10px] data-highlighted:not-data-disabled:before:bg-jade-soft",
     itemLabel: "whitespace-normal break-words",
 };
@@ -48,7 +47,9 @@ export default defineAppConfig({
         selectMenu: { slots: selectSlots },
         commandPalette: {
             slots: {
-                viewport: "scrollbar-thin p-2",
+                input: "sticky top-0 z-10 bg-default",
+                content: "overflow-visible",
+                viewport: "overflow-visible p-2",
                 label: "text-muted",
                 item: "min-h-11 items-center before:rounded-sm",
                 itemLabelBase: "font-medium",
@@ -80,7 +81,6 @@ export default defineAppConfig({
             slots: {
                 content: "rounded-[22px] text-default",
                 title: "text-lg",
-                body: "scrollbar-thin",
                 footer: "justify-end gap-3",
             },
         },
@@ -89,13 +89,14 @@ export default defineAppConfig({
             slots: {
                 content: "h-9 gap-3 rounded-sm bg-tooltip px-3 text-sm text-tooltip-ink shadow-lg ring-0",
                 arrow: "fill-tooltip stroke-none",
-                kbds: "inline-flex gap-0.5 before:hidden",
-                kbdsSize: "md",
             },
         },
         kbd: {
             base: "rounded-[6px] font-sans tracking-wide",
-            compoundVariants: [{ color: "neutral", variant: "soft", class: "bg-tooltip-ink/10 text-tooltip-ink" }],
+            compoundVariants: [
+                { color: "neutral", variant: "outline", class: "bg-default text-muted ring-default" },
+                { color: "neutral", variant: "soft", class: "bg-tooltip-ink/10 text-tooltip-ink" },
+            ],
         },
     },
 });

@@ -4,26 +4,23 @@ import { activities, language, lesson, words } from "#shared/data/mandarin";
 import { lessonPath, reviewPath, rulePath } from "#shared/data/routes";
 import { destinations, readingSettings, tools } from "#shared/data/studio";
 import { activityStatus, normalizeSearch, searchWords } from "#shared/utils/learning";
-import { useLocale } from "@nuxt/ui/composables/useLocale";
 
-const { searchOpen, dark, toggleTheme } = useStudio();
+const { searchOpen } = useStudio();
 const { state, preference, progress } = useLearning();
-const { t } = useLocale();
-const { icons } = useAppConfig().ui;
 const query = shallowRef("");
 const input = { "type": "search", "aria-label": "Search commands and words" } as const;
 
 const pageKeywords: Record<string, string> = {
     "/library": "words vocabulary dictionary",
     "/practice": "tools exercises",
-    "/settings": "preferences voice playback speed",
+    "/settings": "preferences voice playback speed theme appearance light dark",
 };
 const pages = destinations.map(item => ({
     label: item.name,
     keywords: pageKeywords[item.path],
     to: item.path,
     icon: item.icon,
-    kbds: ["G", item.shortcut],
+    keys: ["G", item.shortcut],
 }));
 const practice = [
     { label: "Smart Review", to: reviewPath, icon: "i-lucide-refresh-cw", description: "Vocabulary recall" },
@@ -34,24 +31,16 @@ const practice = [
         to: `/practice/${tool.id}`,
     })),
 ];
-const settings = computed(() => [
-    {
-        label: t(dark.value ? "colorMode.switchToLight" : "colorMode.switchToDark"),
-        icon: dark.value ? icons.light : icons.dark,
-        keywords: "theme appearance light dark",
-        onSelect: toggleTheme,
-    },
-    ...readingSettings.map(({ id, title, detail }) => {
-        const enabled = state.value.preferences[id];
-        return {
-            label: title,
-            description: enabled ? "On · Turn off" : "Off · Turn on",
-            keywords: detail,
-            icon: enabled ? "i-lucide-toggle-right" : "i-lucide-toggle-left",
-            onSelect: () => preference(id, !enabled),
-        };
-    }),
-]);
+const settings = computed(() => readingSettings.map(({ id, title, detail }) => {
+    const enabled = state.value.preferences[id];
+    return {
+        label: title,
+        description: enabled ? "On · Turn off" : "Off · Turn on",
+        keywords: detail,
+        icon: enabled ? "i-lucide-toggle-right" : "i-lucide-toggle-left",
+        onSelect: () => preference(id, !enabled),
+    };
+}));
 const lessons = computed(() => [
     { label: language.name, description: "Beginner course", keywords: "courses", icon: "i-lucide-book-open", to: "/learn" },
     {
@@ -121,27 +110,39 @@ watch(searchOpen, (open) => {
         :ui="{ content: 'max-w-xl' }"
     >
         <template #content>
-            <UCommandPalette
-                v-model:search-term="query"
-                :groups="groups"
-                :fuse="{ resultLimit: 40, fuseOptions: { keys: ['label', 'description', 'keywords'] } }"
-                :input="input"
+            <AppScrollArea
+                sticky-header
                 class="h-[min(560px,75dvh)]"
-                placeholder="Search commands or words…"
-                close
-                @update:open="searchOpen = $event"
-                @update:model-value="searchOpen = false"
             >
-                <template #word-leading="{ item }">
-                    <span
-                        lang="zh-Hans"
-                        class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-secondary font-hanzi text-lg font-medium text-paper-ink"
-                    >{{ item.text }}</span>
-                </template>
-                <template #empty>
-                    No matches. Try a page name, a word or pinyin.
-                </template>
-            </UCommandPalette>
+                <UCommandPalette
+                    v-model:search-term="query"
+                    :groups="groups"
+                    :fuse="{ resultLimit: 40, fuseOptions: { keys: ['label', 'description', 'keywords'] } }"
+                    :input="input"
+                    class="min-h-full"
+                    placeholder="Search commands or words…"
+                    close
+                    @update:open="searchOpen = $event"
+                    @update:model-value="searchOpen = false"
+                >
+                    <template #item-trailing="{ item }">
+                        <AppKbd
+                            v-if="item.keys"
+                            :keys="item.keys"
+                            class="ms-auto hidden lg:inline-flex"
+                        />
+                    </template>
+                    <template #word-leading="{ item }">
+                        <span
+                            lang="zh-Hans"
+                            class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-secondary font-hanzi text-lg font-medium text-paper-ink"
+                        >{{ item.text }}</span>
+                    </template>
+                    <template #empty>
+                        No matches. Try a page name, a word or pinyin.
+                    </template>
+                </UCommandPalette>
+            </AppScrollArea>
         </template>
     </UModal>
 </template>
