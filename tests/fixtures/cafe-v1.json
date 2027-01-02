@@ -1,0 +1,68 @@
+{
+    "version": 1,
+    "lesson": {
+        "current": "question",
+        "completed": [
+            "drinks",
+            "recognize"
+        ],
+        "previous": [
+            "cup",
+            "exchange"
+        ],
+        "answers": {
+            "question": {
+                "choice": "你喝茶。",
+                "correct": false
+            }
+        },
+        "attempts": {
+            "recognize": [
+                true
+            ],
+            "question": [
+                false
+            ]
+        }
+    },
+    "quiz": {
+        "attempts": 1,
+        "correct": 1
+    },
+    "favorites": [
+        "tea"
+    ],
+    "studied": [
+        "tea",
+        "water",
+        "coffee"
+    ],
+    "characters": [],
+    "review": [
+        {
+            "wordId": "tea",
+            "due": 0,
+            "repetitions": 0
+        },
+        {
+            "wordId": "water",
+            "due": 0,
+            "repetitions": 0
+        },
+        {
+            "wordId": "coffee",
+            "due": 0,
+            "repetitions": 0
+        }
+    ],
+    "reviews": 0,
+    "guide": [],
+    "preferences": {
+        "collapsed": false,
+        "pinyin": false,
+        "translations": true,
+        "autoplay": false,
+        "voice": "",
+        "rate": 1
+    }
+}

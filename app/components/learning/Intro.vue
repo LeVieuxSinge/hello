@@ -48,7 +48,7 @@ const { state, update } = useLearning();
                 </div>
             </div>
             <p class="text-muted text-caption mt-3">
-                {{ wordById[id]!.note }}
+                <LearningGloss :text="wordById[id]!.note" />
             </p>
         </div>
     </div>

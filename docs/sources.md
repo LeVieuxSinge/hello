@@ -18,7 +18,7 @@ The repository documentation incorporates the seven planning pages below. The li
 
 **Current editable reference.** The native FigCraft document is `Hello Learning App - Design.figcraft`, page **Hello · Learning studio**. The agent-saved copy is under `Documents/ArtCraft/Agents/FigCraft/` in the project owner’s user folder. The [frame index](design.md#figcraft-frame-index) identifies the screen groups. If the file moves, update its location here.
 
-The original interactive dashboard preview was `hello-dashboard.html` with desktop light, desktop dark and phone screenshots. It explored a returning learner with sample progress. The [repository screenshots](design.md#current-screens) show the implemented first build and its actual local data.
+The original interactive dashboard preview was `hello-dashboard.html` with desktop light, desktop dark and phone screenshots. It explored a returning learner with sample progress. The [repository screenshots](design.md#current-screens) show the implemented course and its actual local data.
 
 **Original Figma concept.** The first design used the provisional Studio name. Its reference frames are useful for the evolution of the card layout and typography. The approved brand, motion and sidebar behavior are in FigCraft. [Figma file](https://www.figma.com/design/dnMziNNIyqvi8oqJhXsWxp)
 
@@ -26,7 +26,7 @@ The original interactive dashboard preview was `hello-dashboard.html` with deskt
 - [Mobile viewport](https://www.figma.com/design/dnMziNNIyqvi8oqJhXsWxp?node-id=9-207) · [Mobile full scroll](https://www.figma.com/design/dnMziNNIyqvi8oqJhXsWxp?node-id=9-410)
 - [Starter components](https://www.figma.com/design/dnMziNNIyqvi8oqJhXsWxp?node-id=5-219)
 
-**Decisions carried forward.** The English name is Hello. The greeting swaps vertically with the wordmark. The sidebar contracts to an icon rail that stays available. Its background is the canvas. The content panel is raised. Get Started becomes a single completed row. The first build opens with the café lesson. Foundations and the French course are design previews.
+**Decisions carried forward.** The English name is Hello. The greeting swaps vertically with the wordmark. The sidebar contracts to an icon rail that stays available. Its background is the canvas. The content panel is raised. Get Started becomes a single completed row. The course opens with Meet Mandarin. The café lesson stays available directly. French remains a design preview.
 
 The **Portfolio** repository and site informed project organization, coding style, motion and the original `.github/workflows/nuxt-deploy.yml`. The older Hello app on `master` is historical context. Use the revamp implementation and FigCraft for current decisions.
 
@@ -34,11 +34,26 @@ The **Portfolio** repository and site informed project organization, coding styl
 
 The [China flag](../public/flags/cn.svg) used in the Mandarin picker is the public-domain geometric design from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flag_of_the_People%27s_Republic_of_China.svg). Nuxt Image generates the local browser assets.
 
-The [supplied vocabulary](../assets/data.ts) contains 330 translation records and 311 distinct written forms. It includes numbers, destinations, professions and weekly lessons. Treat it as candidate material. The first build checks the 13 selected spellings and authors its own café examples, English instructions and feedback. The [catalogue](../shared/data/mandarin.ts) records compound source parts for 想要 and 一杯.
+The [supplied vocabulary](../assets/data.ts) contains 330 translation records and 311 distinct written forms. It includes numbers, destinations, professions and weekly lessons. Treat it as candidate material. The checker compares 25 selected spellings with the source. The other 325 senses and the lesson examples use original course material. The [catalogue](../shared/data/mandarin.ts) records compound source parts for 想要 and 一杯.
 
-**Excluded audio.** The supplied `assets/pinyin-syllables/` collection contains more than 3,300 files. Its downloader identifies Arch Chinese as the source. Keep the recordings, the downloader and related syllable data outside the app, playback and public artifacts. The first build uses browser speech synthesis. [Arch Chinese terms](https://www.archchinese.com/terms.html)
+**Course edition.** The [source registry](../shared/data/mandarin.ts) tracks the source, version, rights basis and review status for each group. Each word points to its source. Lesson scripts, rules, dialogues, examples, final tasks and instructions inherit the original course entry. Each character uses its own local stroke file from the stroke-data entry. The approved [course guides](lesson-examples.md) determine the teaching order.
 
-**Character writing.** The application loads the stroke data for 茶 from `hanzi-writer-data`. Hanzi Writer software and the character data have separate notices. The [asset preparation script](../scripts/prepare-assets.mjs) copies both notices and the font licenses. Include the required notices with any new data. [Hanzi Writer documentation](https://hanziwriter.org/docs.html) · [License information](https://hanziwriter.org/license.html)
+The following register applies to edition `2026.12.1`. Each item inherits the source, version, permission and pending status of its group. Use the IDs in the linked data when recording decisions. A change to a reading, translation or example needs its own review.
+
+| Items | Source and rights basis | Review status |
+| --- | --- | --- |
+| 25 supplied spellings listed below | Project copy of [assets/data.ts](../assets/data.ts). Supplied as candidates for project use. | Pending permission and language review |
+| 325 other senses and all 705 examples | Original Hello material. See the [catalogue](../shared/data/mandarin.ts) and [review examples](../shared/data/mandarin/review.ts). | Pending language review |
+| 97 course positions, their prompts and 88 rules | Original Hello material. Use the [course map](course-map.md) and [lesson records](../shared/data/lessons.ts) for lesson, task and rule IDs. | Pending language and teaching review |
+| 72 handwriting targets and two components | [Local stroke files](../app/utils/strokes.ts) from hanzi-writer-data 2.0.1 under the Arphic Public License. Each character is its own ID. | Pending visual and stroke review |
+
+**Supplied IDs** · `tea`, `water`, `coffee`, `i`, `would-like`, `one`, `cup`, `one-cup`, `you`, `want`, `drink`, `what`, `ma`, `hello`, `good`, `very`, `ne`, `we`, `three`, `four`, `five`, `oclock`, `meet`, `at`, `school`.
+
+**Review decisions** · Record the edition, item ID, reviewer, date, status, corrections and permission evidence here. For an exercise use its lesson ID, task ID and version within the task. Check meanings, tones, contextual readings, sense boundaries, natural variants, punctuation, feedback and example links. All decisions are pending.
+
+**Excluded audio.** The supplied `assets/pinyin-syllables/` collection contains more than 3,300 files. Its downloader identifies Arch Chinese as the source. Keep the recordings, the downloader and related syllable data outside the app, playback and public artifacts. The course uses browser speech synthesis. [Arch Chinese terms](https://www.archchinese.com/terms.html)
+
+**Character writing.** The application loads stroke data for the 72 handwriting targets and the components 亻 and 女 from `hanzi-writer-data`. Hanzi Writer software and the character data have separate notices. The [asset preparation script](../scripts/prepare-assets.mjs) copies both notices and the font licenses. Include the required notices with any new data. [Hanzi Writer documentation](https://hanziwriter.org/docs.html) · [License information](https://hanziwriter.org/license.html)
 
 **Candidate sources for future content.** The planning research identified the following options. Review a specific item, its terms and the required attribution before incorporating it.
 
@@ -47,7 +62,7 @@ The [supplied vocabulary](../assets/data.ts) contains 330 translation records an
 - **Wikimedia Commons** offers individually licensed pronunciation files. Check the speaker, spoken form, context, recording quality, license and attribution for each file. [Mandarin pronunciation files](https://commons.wikimedia.org/wiki/Category:Mandarin_pronunciation)
 - **Pinyin validation** can support editorial checks. A fluent reviewer should confirm connected speech, word boundaries and alternative readings. [pinyin-pro](https://github.com/zh-lx/pinyin-pro)
 
-For each published source, record an item ID, author or provider, original URL, version or date, applicable terms, attribution, modifications and review status. Keep sentence text, translation, pronunciation and stroke-data evidence distinct. The current catalogue has basic spelling provenance. The full source record is part of the planned content expansion.
+For each published source, record an item ID, author or provider, original URL, version or date, applicable terms, attribution, modifications and review status. Keep sentence text, translation, pronunciation and stroke-data evidence distinct. The current registry assigns provenance by source group. Record individual editorial decisions and permission evidence before release.
 
 ## Curriculum and interaction research
 

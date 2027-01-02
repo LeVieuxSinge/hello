@@ -12,11 +12,11 @@ const current = computed(() => {
     if (replay.value && !id) return activities[0]!.id;
     if (id === "recap" && progress.value.finished) return id;
     if (typeof id === "string" && activities.some(item => item.id === id)) return id;
-    return state.value.lesson.current;
+    return state.value.lessons[lesson.id].current;
 });
 const index = computed(() => activities.findIndex(item => item.id === current.value));
 const activity = computed(() => activities[index.value]);
-const answer = computed(() => state.value.lesson.answers[current.value]);
+const answer = computed(() => state.value.lessons[lesson.id].answers[current.value]);
 const needsAnswer = computed(() => !!activity.value?.check && !answer.value?.correct);
 const { available, play } = usePronunciation();
 
@@ -27,7 +27,8 @@ function onAnswer(value: Answer) {
 
 function selectActivity(id: string) {
     update((record) => {
-        record.lesson.current = id;
+        record.currentLesson = lesson.id;
+        record.lessons[lesson.id].current = id;
     });
 }
 
@@ -43,15 +44,15 @@ function advance() {
     const replayNext = replay.value && next?.id;
     update((record) => {
         completeActivity(record, id);
-        if (replayNext) record.lesson.current = replayNext;
+        if (replayNext) record.lessons[lesson.id].current = replayNext;
     });
-    const nextId = state.value.lesson.current;
+    const nextId = state.value.lessons[lesson.id].current;
     navigateTo({ path: lessonPath, query: { activity: nextId, replay: replay.value ? "1" : undefined } }, { replace: true });
 }
 
 watch([current, ready], ([id, loaded]) => {
     if (!loaded) return;
-    if (id !== state.value.lesson.current) selectActivity(id);
+    if (id !== state.value.lessons[lesson.id].current || state.value.currentLesson !== lesson.id) selectActivity(id);
     if (id === "repeat" && state.value.preferences.autoplay && available.value) play(phrases.question.text);
 }, { immediate: true });
 </script>
@@ -60,7 +61,7 @@ watch([current, ready], ([id, loaded]) => {
     <div>
         <StudioHeading
             :title="lesson.title"
-            subtitle="Food & drink · Mandarin"
+            subtitle="Beginner · 5.1 · Order at a café"
         />
         <p
             v-if="!ready"
@@ -111,7 +112,7 @@ watch([current, ready], ([id, loaded]) => {
                         v-if="current === 'question'"
                         class="text-muted"
                     >
-                        你喝茶 (nǐ hē chá) means “you drink tea.” Add the short sound 吗 (ma) at the end to ask a yes-or-no question.
+                        <LearningGloss text="你喝茶 (nǐ hē chá) means “you drink tea.” Add the short sound 吗 (ma) at the end to ask a yes-or-no question." />
                     </p>
                     <LearningChoice
                         v-if="current === 'question'"
@@ -132,7 +133,7 @@ watch([current, ready], ([id, loaded]) => {
                             show-meaning
                         />
                         <p class="text-muted">
-                            {{ activity.hint }}
+                            <LearningGloss :text="activity.hint" />
                         </p>
                         <div
                             v-if="available"
@@ -188,7 +189,7 @@ watch([current, ready], ([id, loaded]) => {
                 >
                     <h2>{{ current === "question" ? "Grammar hint" : "A useful tip" }}</h2>
                     <p class="text-muted mt-3">
-                        {{ activity.hint }}
+                        <LearningGloss :text="activity.hint" />
                     </p>
                     <UButton
                         v-if="current === 'question'"

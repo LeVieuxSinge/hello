@@ -32,7 +32,7 @@ function choose(choice: Phrase) {
 
 <template>
     <div class="grid gap-6 max-desktop:gap-4.5">
-        <h2>{{ question }}</h2>
+        <h2><LearningGloss :text="question" /></h2>
         <div class="grid gap-3">
             <button
                 v-for="(choice, index) in choices"
@@ -72,7 +72,7 @@ function choose(choice: Phrase) {
             >
                 <strong>{{ answer.correct ? "That’s right." : "Try again." }}</strong>
                 <p class="mt-1">
-                    {{ answer.correct ? success : retry }}
+                    <LearningGloss :text="answer.correct ? success : retry" />
                 </p>
             </div>
         </div>

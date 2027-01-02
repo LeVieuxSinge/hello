@@ -181,8 +181,9 @@ test("speech uses a Mandarin voice at both speeds and a rejected microphone allo
     await expect(speed).toHaveText("0.85×");
     await speed.click();
     await page.getByRole("option", { name: "1×", exact: true }).click();
-    await page.getByRole("link", { name: "Learn", exact: true }).click();
-    await page.getByRole("link", { name: /Listen and repeat/ }).click();
+    await expect(speed).toHaveText("1×");
+    await expect(page.getByRole("main")).toHaveAttribute("aria-busy", "false");
+    await page.goto("./learn/ordering-a-drink?activity=repeat");
     await page.getByRole("button", { name: "Play audio" }).click();
     await page.getByRole("button", { name: "Play slowly" }).click();
     const spoken = await page.evaluate(() => Reflect.get(window, "spoken"));
@@ -195,14 +196,57 @@ test("speech uses a Mandarin voice at both speeds and a rejected microphone allo
     await expect(page.getByText("Activity 7 of 7")).toBeVisible();
 });
 
+test("inline meanings are available by pointer, touch and keyboard", async ({ page, isMobile }) => {
+    await page.goto("./learn/rules/agree-on-the-visit-pattern");
+    const main = page.getByRole("main");
+    const tip = page.getByRole("tooltip");
+    const first = main.getByRole("button", { name: /^先 ·/ });
+    await expect(first).toHaveCSS("text-decoration-line", "underline");
+    if (isMobile) await first.tap();
+    else await first.hover();
+    await expect(tip).toContainText("xiān");
+    await expect(tip).toContainText("first");
+    const together = main.getByRole("button", { name: /^一起 ·/ });
+    if (isMobile) await together.tap();
+    else await together.focus();
+    await expect(tip.filter({ hasText: "together" })).toBeVisible();
+    await expect(tip).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(tip).toHaveCount(0);
+    await page.goto("./learn/ordering-a-drink?activity=cup");
+    await main.getByRole("button", { name: /^bēi ·/ }).click();
+    await expect(tip).toContainText("cup / glass");
+});
+
+test("the Library separates phrases and groups all numbers in counting order", async ({ page }) => {
+    await page.goto("./library");
+    const main = page.getByRole("main");
+    const search = main.getByRole("textbox");
+    await search.fill("tomorrow");
+    await main.getByRole("tab", { name: "Words" }).click();
+    await expect(main.getByRole("link", { name: /^明天 / })).toBeVisible();
+    await expect(main.getByRole("link", { name: /^明天见 / })).toHaveCount(0);
+    await main.getByRole("tab", { name: "Phrases" }).click();
+    const phrase = main.getByRole("link", { name: /^明天见 / });
+    await expect(phrase).toBeVisible();
+    const fits = await phrase.locator("[lang=zh-Hans]").evaluate(el => el.scrollWidth <= el.clientWidth);
+    expect(fits).toBe(true);
+    await search.fill("");
+    await main.getByRole("tab", { name: "All" }).click();
+    await main.getByLabel("Word category").click();
+    await page.getByRole("option", { name: "Numbers", exact: true }).click();
+    await expect(main.getByRole("link").locator("[lang=zh-Hans]")).toHaveText([
+        "零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "二十", "九十九", "幺", "两",
+    ]);
+});
+
 test("failed storage writes leave the current lesson usable", async ({ page }) => {
     await page.addInitScript(() => {
         IDBObjectStore.prototype.put = () => {
             throw new DOMException("Storage full", "QuotaExceededError");
         };
     });
-    await page.goto("./");
-    await page.getByRole("link", { name: "Start lesson" }).click();
+    await page.goto("./learn/ordering-a-drink");
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByText(/can’t save your progress/)).toBeVisible();
     await expect(page.getByText("Activity 2 of 7")).toBeVisible();

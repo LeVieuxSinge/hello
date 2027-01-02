@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { wordById } from "#shared/data/mandarin";
+import { wordById, exampleById } from "#shared/data/mandarin";
 import { rateRecall } from "#shared/utils/learning";
 
 const { state, update, ready } = useLearning();
@@ -7,11 +7,19 @@ const queue = shallowRef<string[]>([]);
 const revealed = shallowRef(false);
 const started = shallowRef(false);
 const word = computed(() => wordById[queue.value[0] ?? ""]);
+const misses = shallowRef<Record<string, number>>({});
+const missed = computed(() => misses.value[word.value?.id ?? ""] ?? 0);
+const example = computed(() => {
+    const keys = word.value?.examples;
+    return keys && exampleById[keys[missed.value % keys.length]!];
+});
 
 function start() {
     const entries = [...state.value.review].sort((a, b) => a.due - b.due);
     queue.value = entries.slice(0, 6).map(entry => entry.wordId);
     started.value = true;
+    misses.value = Object.fromEntries(entries.filter(entry => entry.due > 0 && entry.repetitions === 0)
+        .map(entry => [entry.wordId, 1]));
     revealed.value = false;
 }
 
@@ -21,7 +29,10 @@ function rate(recalled: boolean) {
     const now = Date.now();
     update(record => rateRecall(record, id, recalled, now));
     queue.value = queue.value.slice(1);
-    if (!recalled) queue.value.push(id);
+    if (!recalled) {
+        misses.value = { ...misses.value, [id]: missed.value + 1 };
+        queue.value.push(id);
+    }
     revealed.value = false;
 }
 
@@ -46,9 +57,27 @@ watch(ready, (loaded) => {
                 </p>
                 <template v-else-if="word">
                     <div class="flex items-center justify-between gap-2.5">
-                        <h2>What does this mean?</h2>
+                        <h2>{{ missed ? 'What does it mean here?' : 'What does this mean?' }}</h2>
                         <span class="text-caption text-muted">{{ queue.length }} left</span>
                     </div>
+                    <template v-if="missed && !revealed">
+                        <p class="text-muted">
+                            Hint · {{ word.category }} · {{ word.partOfSpeech }}
+                        </p>
+                        <p
+                            v-if="example"
+                            class="font-hanzi text-xl"
+                            lang="zh-Hans"
+                        >
+                            {{ example.text }}
+                        </p>
+                    </template>
+                    <LearningPhrase
+                        v-if="revealed && example"
+                        :phrase="example"
+                        show-meaning
+                        show-reading
+                    />
                     <div class="bg-secondary text-paper-ink rounded-card p-6 text-center">
                         <p
                             class="font-display font-semibold leading-[1.3] text-6xl"

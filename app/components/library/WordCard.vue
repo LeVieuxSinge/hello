@@ -6,7 +6,8 @@ const wordCard = tv({
     slots: {
         root: "group/word flex min-w-0 items-center justify-between gap-2 bg-default",
         link: "group flex min-w-0 flex-1 items-center gap-3.5 rounded-sm",
-        glyph: "grid h-13 w-15.5 shrink-0 place-items-center rounded-sm bg-jade-soft font-display text-2xl leading-[1.3] font-semibold text-jade-text",
+        glyph: "grid min-h-13 w-15.5 shrink-0 place-items-center rounded-sm bg-jade-soft font-display text-2xl leading-[1.3] font-semibold text-jade-text",
+        detail: "grid min-w-0 gap-0.5 wrap-anywhere",
     },
     variants: {
         compact: {
@@ -16,6 +17,12 @@ const wordCard = tv({
             },
             false: { root: "rounded-card border border-default px-4 py-3" },
         },
+        long: {
+            true: {
+                link: "flex-col items-stretch gap-2",
+                glyph: "w-full px-2 py-2 text-center",
+            },
+        },
     },
     defaultVariants: { compact: false },
 });
@@ -23,7 +30,7 @@ const wordCard = tv({
 const props = defineProps<{ word: Word; compact?: boolean }>();
 defineEmits<{ open: [] }>();
 const { state } = useLearning();
-const styles = computed(() => wordCard({ compact: props.compact }));
+const styles = computed(() => wordCard({ compact: props.compact, long: props.word.text.length > 2 }));
 </script>
 
 <template>
@@ -39,7 +46,7 @@ const styles = computed(() => wordCard({ compact: props.compact }));
                 :class="styles.glyph()"
                 lang="zh-Hans"
             >{{ word.text }}</span>
-            <span class="grid gap-0.5">
+            <span :class="styles.detail()">
                 <strong
                     v-if="state.preferences.pinyin"
                     class="text-[17px] font-semibold group-hover:text-jade-text"

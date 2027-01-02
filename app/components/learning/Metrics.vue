@@ -1,7 +1,11 @@
 <script setup lang="ts">
-const { state, progress } = useLearning();
+import { lessonIds } from "#shared/data/routes";
+import { courseStatus } from "#shared/utils/learning";
+
+const { state } = useLearning();
+const completed = computed(() => lessonIds.filter(id => courseStatus(state.value, id) === "Completed here").length);
 const stats = computed(() => [
-    { name: "Lessons", value: progress.value.finished ? "1 / 1" : "0 / 1", desc: "Completed", icon: "i-lucide-book-open" },
+    { name: "Lessons", value: `${completed.value} / ${lessonIds.length}`, desc: "Completed", icon: "i-lucide-book-open" },
     { name: "Vocabulary", value: state.value.studied.length, desc: "Words studied", icon: "i-lucide-book" },
     { name: "Characters", value: state.value.characters.length, desc: "Practiced", icon: "i-lucide-pen-tool" },
 ]);

@@ -6,7 +6,7 @@
 
 Hello is a statically generated Nuxt application. The browser runs the learning activities and stores progress. A GitHub Pages deployment needs the generated files and no application server, database service or account system.
 
-The first build uses Nuxt 4, Vue 3, TypeScript, Nuxt UI 4, Reka UI, Tailwind CSS 4, Tailwind Variants, VueUse, Nuxt ESLint, IndexedDB via `idb`, Hanzi Writer and Playwright. Exact dependencies are in [package.json](../package.json) and [pnpm-lock.yaml](../pnpm-lock.yaml). Node 24.15.0 and pnpm 12.6.0 match the deployment workflow.
+The project uses Nuxt 4, Vue 3, TypeScript, Nuxt UI 4, Reka UI, Tailwind CSS 4, Tailwind Variants, VueUse, Nuxt ESLint, IndexedDB via `idb`, Hanzi Writer and Playwright. Exact dependencies are in [package.json](../package.json) and [pnpm-lock.yaml](../pnpm-lock.yaml). Node 24.15.0 and pnpm 12.6.0 match the deployment workflow.
 
 Follow the Portfolio repository’s organization and coding style. Use typed Vue single-file components with `<script setup lang="ts">`, four-space indentation, double quotes and semicolons in code. Keep shared domain logic independent of the browser. Put feature composables in named folders with exports from `index.ts`. The [Nuxt config](../nuxt.config.ts), [ESLint config](../eslint.config.ts) and [editor settings](../.editorconfig) define the project conventions.
 
@@ -26,6 +26,11 @@ Follow the Portfolio repository’s organization and coding style. Use typed Vue
 | [app/composables/learning](../app/composables/learning/index.ts) | IndexedDB, reactive state, local preferences and same-browser tab updates |
 | [app/composables/audio](../app/composables/audio/index.ts) | Voice discovery, playback and cleanup |
 | [app/composables/studio](../app/composables/studio/index.ts) | Theme and transient overlay state |
+| [Course order](../shared/data/course.ts) and [lessons](../shared/data/lessons.ts) | Stable lesson slugs, unit order, prerequisite and next links, models, tasks, rules and practice sets |
+| [Mandarin content](../shared/data/mandarin/) | Level scripts, Foundations, final tasks, vocabulary and supporting expressions |
+| [Unit work](../shared/data/mandarin/units.ts), [messages](../shared/data/mandarin/messages.ts) and [decisions](../shared/data/mandarin/decisions.ts) | Matched recall, reading, paper notes, connected writing, source comparisons, follow-ups and revisions |
+| [Review examples](../shared/data/mandarin/review.ts) and [lexicon](../shared/data/mandarin/lexicon.ts) | Contexts for each sense and explicit mappings for ambiguous forms |
+| [Storage](../app/composables/learning/storage.ts) | IndexedDB compatibility, transactions and reset |
 | [shared/data/mandarin.ts](../shared/data/mandarin.ts) | Target language, phrase catalogue, word IDs, examples, activities and sentence order |
 | [shared/data/studio.ts](../shared/data/studio.ts) | Navigation, reading preferences, tools and guide content |
 | [shared/types/learning.ts](../shared/types/learning.ts) | Content, answer, review and storage types |
@@ -71,15 +76,17 @@ Use app-relative route strings in Vue. Nuxt adds the base path. Development uses
 | --- | --- |
 | `/` | Dashboard |
 | `/learn`, `/learn?tab=rules` | Course and Rules tabs |
-| `/learn/ordering-a-drink` | Player, using the saved activity when there is no explicit selection |
-| `/learn/rules/questions-with-ma` | Grammar explanation and optional quiz |
+| `/learn/:lesson` | Player, using the saved activity when there is no explicit selection |
+| `/learn/rules/:rule` | Grammar explanation and optional quiz |
 | `/library`, `/library?tab=saved` | Browse, search and favorites |
 | `/library/:word` | One generated detail page per word ID |
-| `/practice`, `/practice/:tool` | Practice overview and six individual tools |
+| `/practice`, `/practice/:tool` | Topic and skill selection plus eight dedicated tools |
 | `/practice/review` | Smart Review |
 | `/progress`, `/settings` | Activity history, milestones and preferences |
 
-The `github-pages` Nitro preset prerenders the explicit `contentRoutes` list with link crawling disabled and errors treated as failures. The first build has 28 content routes. Query strings represent states within those pages. Nuxt also generates payloads and fallback pages. Add new dynamic content to the manifest and verify direct visits and refreshes.
+The [order fixture](../tests/fixtures/course-order.json) records the approved sequence of slugs. Change it only when the order itself is approved. Keep teaching order independent of the slug. The [pattern fixture](../tests/fixtures/lesson-patterns.json) records the target forms for each practical lesson in that order. Keep the [course map](course-map.md) aligned with the models and activity IDs.
+
+The `github-pages` Nitro preset prerenders the explicit `contentRoutes` list with link crawling disabled and errors treated as failures. The manifest has 550 routes. It includes 97 lesson pages, 88 rules, 350 word pages, six destinations, eight practice tools and Smart Review. The dynamic Nuxt pages validate slugs against the catalogue. The café and 吗 rule retain their original URLs. Query strings represent states within those pages. Nuxt also generates payloads and fallback pages. Add new dynamic content to the manifest and verify direct visits and refreshes.
 
 The [navigation data](../shared/data/studio.ts) supplies five primary links for the mobile bar and six destinations including Settings for desktop, keyboard navigation, static route generation and the palette. [RailHint](../app/components/studio/RailHint.vue) uses Nuxt UI tooltips so the labels can extend past the scrolling sidebar. The [studio composable](../app/composables/studio/index.ts) wraps the Nuxt color mode change in a browser view transition when supported and motion is enabled.
 
@@ -89,23 +96,33 @@ The [command palette](../app/components/studio/Search.vue) builds groups from th
 
 1. The app shell provides learning and pronunciation services once. Views consume them with `useLearning()` and `usePronunciation()`.
 2. After the client mounts, the learning composable reads IndexedDB. Home and the player wait for readiness before showing a first visit or resume state. The static HTML has no personal data.
-3. The [player](../app/pages/learn/ordering-a-drink.vue) checks an explicit `?activity=question` style selection, then falls back to the stored cursor. `?replay=1` starts a replay. The activity ID selects the exercise and its saved answer.
-4. Shared exercise components emit a typed `Answer`. A choice or tile change updates the draft immediately. An evaluated response records a boolean outcome. An incomplete sentence is a draft.
-5. Advancing commits the completion, learned vocabulary and next activity together. The player replaces the current query state. During replay it walks the activities in order. Otherwise it finds the next unfinished activity and eventually displays the recap.
-6. The rule link carries `from=lesson` and the replay flag. The grammar quiz updates its own attempt and correct totals. Back to lesson reopens activity 5 with its previous answer.
+3. The [lesson route](../app/pages/learn/[lesson].vue) selects the [café player](../app/components/learning/CafeLesson.vue) or [course player](../app/components/learning/CoursePlayer.vue). The explicit activity query takes priority over the saved cursor. On a normal visit, the learner resumes the last step.
+4. The [task component](../app/components/learning/CourseTask.vue) emits a draft or an evaluated response. Typed replies wait for composition to finish. A text change saves a draft. Short answers accept normalized models and listed alternatives. For open writing, `missingDetails` checks groups of allowed forms and any required paragraph count. The learner checks meaning, audience and wording. The result is a reflection.
+5. Advancing records credit and study, removes the completed draft and replaces the current query. The learner can reopen a model or replay a lesson. A separate record retains topic practice evidence without advancing the lesson.
+6. Rule links carry the originating slug and activity. The café uses `from=lesson` and the replay flag. A quiz counts attempts separately. Return to the exercise to restore its selection, draft and feedback.
+
+Use `recallLesson` to link a unit to its Beginner exchange. The player selects the matching earlier context and final notices for each replay. Comparison prompts show the conversation and the second source together. A reading fallback records reading evidence.
+
+For a revision, retain `firstDraft` until the learner edits the response and checks it again. A changed retry clears the old response and carries `priorHelp` forward. Reviewing examples, showing a model or seeing it after an attempt counts as model help. Copy checklist selections to plain arrays before saving the answer. The content edition and storage version are independent.
 
 The [choice](../app/components/learning/Choice.vue), [drink match](../app/components/learning/DrinkMatch.vue) and [sentence builder](../app/components/learning/Builder.vue) components are also used by independent practice. Keep lesson advancement in the player. A tool may record study without awarding lesson credit.
 
 ## Local data and compatibility
 
-The first build uses IndexedDB database `hello`, database version 1, object store `progress` and key `mandarin/ordering-a-drink`. The stored `LearningState` also has a version field. Nuxt color mode uses the browser storage key `hello-theme`.
+IndexedDB uses database `hello`, database version 1 and object store `progress`. The learning record is version 2. The course edition is independent of the record version. Nuxt color mode uses `hello-theme`.
+
+The first read checks `mandarin/profile`. If absent, the store reads the original `mandarin/ordering-a-drink` record and copies the shared fields and café session in one transaction. Retain the original record for recovery until an explicit reset. The [captured fixture](../tests/fixtures/cafe-v1.json) exercises this migration.
 
 | Stored field | Meaning |
 | --- | --- |
+| `mandarin/profile` | Language-wide fields including current lesson, preferences and independent practice |
+| `mandarin/lessons/<slug>` | One lesson or dedicated practice set with a cursor, drafts and evidence |
 | `lesson.current` | Current activity ID or `recap` |
 | `lesson.completed`, `lesson.previous` | Unique activity IDs completed here and marked previously studied |
 | `lesson.answers` | In-progress choices or ordered tiles indexed by activity ID |
-| `lesson.attempts` | Evaluated outcomes by activity, including retries |
+| `lesson.attempts` | Café outcomes by activity, including retries |
+| `lesson.evidence`, `practice` | Skill, variant, assistance, outcome and optional paper or screen method |
+| `lesson.replays` | Replay count used to select the next version of the exercise |
 | `quiz` | Grammar quiz attempt and correct totals |
 | `favorites`, `studied`, `characters` | Saved words, studied word IDs and practiced characters |
 | `review`, `reviews` | Word ID, next review time and repetition count per item, plus total ratings |
@@ -116,7 +133,7 @@ The composable applies changes to a cloned session state for immediate feedback.
 
 The reset action replaces the current record with defaults and restores the light theme after confirmation. Clearing site data also clears the local history. Recordings stay in memory and are outside this schema.
 
-**Before expanding the course**, separate language-wide collections and preferences from lesson-specific records. Today the single lesson key contains both. Preserve existing favorites, review, guide progress and preferences when introducing more keys. Add explicit schema migrations before changing the stored version. The current `restoreState` initializes unknown versions and repairs a missing cursor by choosing the first unfinished activity or the recap.
+The store reads the current record inside each transaction and writes only changed lesson records alongside the profile. The shell exposes the pending save through the main region’s `aria-busy` state. An unsupported version or failed read uses temporary storage. Explicit reset removes the earlier record and all lesson keys.
 
 ### State management and catalogue growth
 
@@ -132,11 +149,21 @@ Consider Pinia when several features need independent reactive stores, coordinat
 - `skipTo` marks only earlier unfinished activities as previously studied and sets the cursor. It leaves attempts, vocabulary, review and drafts alone.
 - `undoSkip` removes one prior-study mark and recalculates the next unfinished activity.
 - `completeActivity` adds local credit once, removes the corresponding prior mark, clears the completed draft and studies the activity’s vocabulary. Replay can add new attempts without duplicating completions.
-- The first milestone is derived from the finished lesson. The progress bar uses a text label and accessible value alongside the visual segments.
+- The café milestone includes prior study. Course metrics count local completions separately. A replay retains credit, and a self-rating counts as reflection. The progress bar uses a text label and accessible value alongside the visual segments.
 
 The [worked example](product.md#skip-seen-content) is the acceptance case for every change to these operations.
 
+## Inline meanings
+
+Use [LearningGloss](../app/components/learning/Gloss.vue) for explanatory prose containing Mandarin. It reads the [glossary](../shared/data/mandarin/glossary.ts), which draws on the catalogue and adds components, sound cues and short expressions. Longest matches keep 一起 and nǐ hǎo together. The lookup distinguishes phone digits from counting numbers and uses the context for 得 and 了. Keep exercise choices and hidden answers outside the lookup.
+
+[GlossTerm](../app/components/learning/GlossTerm.vue) uses a Nuxt UI hover popover with touch support. One active ID coordinates the open term. Focus and tap reveal the reading, meaning and usage. Preserve the visible sentence and use the original text as plain Vue content.
+
 ## Library and recall
+
+Each sense belongs to one family. The [catalogue](../shared/data/mandarin.ts) assigns the entry type and the [lexicon](../shared/data/mandarin/lexicon.ts) groups entries by meaning. The ordered list of Numbers includes every numeral. Put counters, quantities, dates and clock times in their respective families. A word can still appear in multiple lessons. Keep its ID stable when adjusting its family or type.
+
+A compound such as 学校 is a word. A combination such as 明天见 is a phrase. Use the explicit type for filtering and use the width of the written form for layout. Library and Saved share the same filters.
 
 The Library and command palette search the same word objects that the player uses. Search normalizes case, combining marks, spaces and hyphens before comparing text, pinyin and English meanings. A single entry for `tea` serves 茶, *chá*, *cha* and *tea*. The palette uses `searchWords` for the Words group and ranks exact matches first. Nuxt UI filters the other groups by label, description and keywords.
 
@@ -144,14 +171,14 @@ Opening a word has no side effect. A favorite is independent of a review entry. 
 
 [Smart Review](../app/pages/practice/review.vue) sorts by next review time and starts with up to six items. The learner can start a set early. A remembered word is scheduled after 1, 2, 4, 8 and then at most 14 days. **Practice again** resets its repetition count, sets the next time one minute ahead and puts the item back in the current set. The schedule persists. The active set and revealed card are session state.
 
-This is a small word-based scheduler. The [roadmap](roadmap.md) describes the proposed per-skill model and evaluation of an adaptive scheduler.
+Every sense has at least two distinct examples. A missed card returns with its category, part of speech and a different example. A scheduled miss also restores the hint when the learner starts another session. Link the degree and obligation readings of 得 and the change and completion uses of 了 to their own examples. The scheduler tracks vocabulary ratings by word. Skill evidence stays in the lesson and practice records.
 
 ## Audio and handwriting
 
 - **Playback.** Discover browser voices on mount and when the voice list changes. Use the learner’s selected Mandarin voice where available, then prefer a mainland or Simplified Chinese locale. Filter out Cantonese and Hong Kong voices. Settings offers 0.7×, 0.85×, 1× and 1.15×. Stop speech on navigation and unmount.
 - **Fallback.** If a Mandarin voice is unavailable, present a reading alternative or an explanation and allow continuation. The listening exercise offers **Use reading instead**. The lesson’s speaking activity retains the reading and English meaning.
 - **Recording.** [Recorder.vue](../app/components/learning/Recorder.vue) requests microphone access only after **Record**. Capture at most 20 seconds. Stop tracks after use, discard temporary object URLs on replacement or exit and keep captured data out of progress records. Learners compare their own voice. The microphone is optional.
-- **Handwriting.** [Handwriting.vue](../app/components/learning/Handwriting.vue) loads Hanzi Writer and the stroke data for 茶 on demand. It supports watch, trace, memory and recognition modes. The drawing surface adapts to its container. Avoid fetching external stroke data at runtime.
+- **Handwriting.** [Handwriting.vue](../app/components/learning/Handwriting.vue) loads Hanzi Writer and the stroke data for 72 target characters and two components on demand. It supports watch, trace, memory and recognition modes. A paper check provides an alternative to drawing. Independent sentence prompts require practice of their constituent characters. The drawing surface adapts to its container. Avoid fetching external stroke data at runtime.
 - **Assets.** [prepare-assets.mjs](../scripts/prepare-assets.mjs) copies the font and handwriting notices during installation. The app bundles local fonts and Lucide icons. The supplied syllable recordings and download script stay outside the application and generated site.
 
 ## Extending the catalogue

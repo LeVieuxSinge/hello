@@ -1,15 +1,11 @@
-import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { openDB, type IDBPDatabase } from "idb";
 import { useBroadcastChannel } from "@vueuse/core";
 import type { LearningState } from "#shared/types/learning";
-import { language, lesson } from "#shared/data/mandarin";
-import { initialState, lessonProgress, restoreState } from "#shared/utils/learning";
-
-interface StudyDatabase extends DBSchema {
-    progress: { key: string; value: LearningState };
-}
+import { initialState, lessonProgress } from "#shared/utils/learning";
+import { loadProgress, type StudyDatabase } from "./storage";
 
 type Update = (state: LearningState) => void;
-const key = `${language.id}/${lesson.id}`;
+const resetRecord: Update = record => Object.assign(record, initialState());
 
 function createLearning() {
     const state = shallowRef(initialState());
@@ -38,8 +34,7 @@ function createLearning() {
                 blocking: useSessionOnly,
                 terminated: useSessionOnly,
             });
-            const saved = await db.get("progress", key);
-            state.value = restoreState(saved);
+            state.value = await loadProgress(db);
             for (const change of pending) change(state.value);
         }
         catch {
@@ -70,11 +65,7 @@ function createLearning() {
         saving.value = true;
         pending.push(change);
         try {
-            const transaction = db.transaction("progress", "readwrite");
-            const saved = restoreState(await transaction.store.get(key));
-            change(saved);
-            await transaction.store.put(saved, key);
-            await transaction.done;
+            const saved = await loadProgress(db, change, change === resetRecord);
             pending.shift();
             if (!pending.length) {
                 state.value = saved;
@@ -90,8 +81,8 @@ function createLearning() {
     watch(sync.data, async () => {
         if (!db || pending.length) return;
         try {
-            const current = await db.get("progress", key);
-            if (!pending.length) state.value = restoreState(current);
+            const current = await loadProgress(db);
+            if (!pending.length) state.value = current;
         }
         catch {
             useSessionOnly();
@@ -105,7 +96,7 @@ function createLearning() {
     }
 
     function reset() {
-        update(record => Object.assign(record, initialState()));
+        update(resetRecord);
     }
 
     return { state: readonly(state), progress, ready: readonly(ready), temporary: readonly(temporary), saving: readonly(saving), update, preference, reset };

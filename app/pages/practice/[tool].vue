@@ -3,6 +3,7 @@ import { drinkIds, phrases } from "#shared/data/mandarin";
 import { tools } from "#shared/data/studio";
 import { getWords, studyWord } from "#shared/utils/learning";
 import type { Answer } from "#shared/types/learning";
+import { practiceSets } from "#shared/data/lessons";
 
 definePageMeta({ validate: route => tools.some(item => item.id === route.params.tool) });
 const route = useRoute();
@@ -28,6 +29,14 @@ function remember() {
 
 function respond(value: Answer) {
     answer.value = value;
+    const toolId = tool.value.id;
+    if (value.correct !== undefined) {
+        update(record => record.practice.push({
+            activity: toolId, variant: 0, help: "none",
+            skill: toolId === "sentence-builder" ? "tiles" : value.reading ? "reading" : "listening",
+            outcome: value.correct ? "correct" : "retry",
+        }));
+    }
     if (!value.correct) return;
     if (tool.value.id === "listening") remember();
     else update(record => ["i", "would-like", "one-cup", "tea"].forEach(id => studyWord(record, id)));
@@ -37,7 +46,17 @@ watch(tool, () => select(0));
 </script>
 
 <template>
-    <div>
+    <LearningCoursePlayer
+        v-if="practiceSets[tool.id]"
+        :id="tool.id"
+        :key="tool.id"
+        :title="tool.name"
+        :subtitle="'Practice · ' + tool.description"
+        :goal="practiceSets[tool.id]!.recap"
+        :content="practiceSets[tool.id]!"
+        practice
+    />
+    <div v-else>
         <StudioHeading
             :title="tool.name"
             :subtitle="'Practice · ' + tool.description"
@@ -68,7 +87,7 @@ watch(tool, () => select(0));
                         show-reading
                         show-meaning
                     />
-                    <p>{{ word.note }}</p>
+                    <p><LearningGloss :text="word.note" /></p>
                     <div class="flex flex-wrap items-center gap-3">
                         <LearningSpeak
                             :text="word.text"

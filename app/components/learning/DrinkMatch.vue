@@ -49,7 +49,7 @@ onMounted(() => {
             :answer="answer"
             :success="`${targetWord.text} (${targetWord.pinyin}) means ${targetWord.meaning}.`"
             :retry="targetWord.note"
-            @answer="emit('answer', $event)"
+            @answer="emit('answer', { ...$event, reading })"
         />
     </div>
 </template>

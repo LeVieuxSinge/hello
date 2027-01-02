@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { CommandPaletteGroup } from "@nuxt/ui";
 import { activities, language, lesson, words } from "#shared/data/mandarin";
-import { lessonPath, reviewPath, rulePath } from "#shared/data/routes";
+import { lessonPath, reviewPath, lessonUrl, ruleUrl } from "#shared/data/routes";
+import { chapterById } from "#shared/data/course";
+import { recommended, rules } from "#shared/data/lessons";
 import { destinations, readingSettings, tools } from "#shared/data/studio";
 import { activityStatus, normalizeSearch, searchWords } from "#shared/utils/learning";
 
@@ -42,7 +44,14 @@ const settings = computed(() => readingSettings.map(({ id, title, detail }) => {
     };
 }));
 const lessons = computed(() => [
-    { label: language.name, description: "Beginner course", keywords: "courses", icon: "i-lucide-book-open", to: "/learn" },
+    { label: language.name, description: "Beginner, Intermediate & Advanced", keywords: "courses", icon: "i-lucide-book-open", to: "/learn" },
+    ...recommended.filter(id => id !== lesson.id).map(id => ({
+        label: chapterById[id]!.title,
+        keywords: [chapterById[id]!.level, chapterById[id]!.goal, chapterById[id]!.position],
+        description: chapterById[id]!.goal,
+        icon: "i-lucide-book-open",
+        to: lessonUrl(id),
+    })),
     {
         label: lesson.title,
         keywords: "lessons",
@@ -64,7 +73,7 @@ const wordItems = computed(() => {
         description: word.meaning,
         text: word.text,
         to: `/library/${word.id}`,
-        exact: [word.text, word.pinyin, word.meaning].some(value => normalizeSearch(value) === key),
+        exact: [word.text, word.pinyin, word.meaning, word.numbered, word.canonical, word.spoken].some(value => normalizeSearch(value) === key),
     })).sort((a, b) => Number(b.exact) - Number(a.exact));
 });
 const groups = computed<CommandPaletteGroup[]>(() => {
@@ -80,7 +89,9 @@ const groups = computed<CommandPaletteGroup[]>(() => {
             label: "Rules",
             items: [
                 { label: "All rules", to: "/learn?tab=rules", icon: "i-lucide-book-open" },
-                { label: "Questions with 吗 (ma)", description: "Yes-or-no questions", to: rulePath, icon: "i-lucide-message-circle" },
+                ...rules.map(rule => ({
+                    label: rule.title, description: rule.goal, to: ruleUrl(rule.id), icon: "i-lucide-message-circle",
+                })),
             ],
         },
         ...(exactWord ? [] : [wordGroup]),
@@ -135,7 +146,7 @@ watch(searchOpen, (open) => {
                     <template #word-leading="{ item }">
                         <span
                             lang="zh-Hans"
-                            class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-secondary font-hanzi text-lg font-medium text-paper-ink"
+                            class="grid min-h-9 min-w-9 shrink-0 place-items-center rounded-[10px] bg-secondary px-1.5 font-hanzi text-lg font-medium text-paper-ink"
                         >{{ item.text }}</span>
                     </template>
                     <template #empty>

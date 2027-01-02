@@ -38,8 +38,11 @@ Desktop captures use 1440 × 1024. Phone captures use a 390 × 844 viewport. Use
 - **Scrolling.** Use a transparent overlay track with a 4 px rounded thumb that widens to 6 px on hover. Leave space between the thumb and the content. The workspace, sidebar and guide briefly show the thumb on entry or scrolling. The palette keeps its thumb visible for long result lists, below the search field. Keep the key controls and the mobile navigation in view.
 - **Navigation.** The sidebar opens at 272 px and narrows to an 80 px icon rail. Place **Search** between the language picker and **Main menu**. The five primary destinations come first. Anchor the Get Started checklist above Settings. The active link uses a jade icon and label, a fine outline and a slight shadow on the card surface.
 - **Search.** Leave 16 px below the language picker, then align the magnifier and label with the navigation rows. Use a transparent background and the same hover treatment as the links. Show the Search shortcut in the expanded sidebar. Show destination shortcuts inside the command palette and in compact rail tooltips. Keep the search field and close button visible as results scroll. Show the Chinese spelling, pinyin and meaning together for word results.
-- **Home.** Place the jade lesson card beside Smart Review, followed by three progress metrics. Pair the practice grid with Saved words. Finish with a milestone or a way to resume. Keep the paper vocabulary card clickable.
+- **Home.** Place the jade lesson card beside Smart Review, followed by three progress metrics. Pair the practice grid with Saved words. Finish with a milestone or a way to resume. Keep the paper vocabulary card clickable. Reserve a separate column for it at phone widths so the two-character greeting and the lesson goal have room to breathe.
 - **Lesson.** Keep the activity number, progress, skip and exit controls visible at the start of the page. Place the exercise beside a hint or the recording panel. Show immediate feedback near the answer and keep Back and Continue in predictable positions.
+- **Inline meanings.** Use a dotted jade underline for Mandarin terms in explanatory prose. Hover, tap or focus a term to show the Chinese form, pinyin and English meaning. Keep a single lookup open and let Escape dismiss it.
+- **Library cards.** Place one or two characters beside the pronunciation and definition. For longer forms, give the characters a full row above the text. Keep the audio control separate. Use the same layout in Saved and the dashboard.
+- **Lesson space.** Give the situation and model their own space. Put the prompt and the primary action together. Show feedback below the attempt. Keep the model hidden until the attempt or a help request. On small screens, stack the exercise above the reference panel.
 - **Mobile.** At 760 px and below, use the header for the brand, language, search and Settings. Use a single scrolling column with an 8 px outer gutter and a 22 px panel radius. Reserve space for the fixed five-item bottom bar and the device’s bottom safe area. The practice grid stays two columns.
 
 | Width | Layout change |
@@ -119,8 +122,8 @@ Use these names to locate the relevant designs. The large course and progress va
 | Shell | Navigation / Desktop, Navigation / Mobile, Mobile / Header, Brand / Hello, Brand / Greetings by language, Language / Expanded, Language / Compact |
 | Onboarding | Get Started / Guide, Checklist, Compact and the four step frames |
 | Learning | Learn, Learn / Rules, Questions with 吗, Quick quiz, Ordering a drink activities 5–7, answer feedback and sentence builder states |
-| Vocabulary | Library, Food & drink, Saved, Tea, Search, Save word and Smart Review actions |
+| Vocabulary | Library, Numbers, Words and Phrases, Saved, Tea, Search, Save word and Smart Review actions |
 | Practice and settings | Practice, Smart Review, Characters, Handwriting, Progress and Settings in desktop and mobile variants |
 | Future course previews | Foundations / Activities, Meet Mandarin, Food & drink / Unit 5, French / First visit and French / A first greeting |
 
-The approved first build starts with **Ordering a drink**. The full-course first visit will introduce **Meet Mandarin**. FigCraft’s greeting examples include *Bonjour*, *Hola*, *Hello* and *こんにちは* with *konnichiwa* below it.
+The first visit starts with **Meet Mandarin**. The café remains available from Learn. FigCraft’s greeting examples include *Bonjour*, *Hola*, *Hello* and *こんにちは* with *konnichiwa* below it.

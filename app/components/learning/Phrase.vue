@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Phrase } from "#shared/types/learning";
 
-defineProps<{ phrase: Phrase; showMeaning?: boolean; showReading?: boolean; silent?: boolean }>();
+defineProps<{ phrase: Phrase; showMeaning?: boolean; showReading?: boolean; silent?: boolean; hideAids?: boolean }>();
 const { state } = useLearning();
 </script>
 
@@ -10,21 +10,21 @@ const { state } = useLearning();
         <div>
             <p
                 lang="zh-Hans"
-                class="font-hanzi font-medium leading-[1.4] text-[26px] max-desktop:text-[23px]"
+                class="font-hanzi font-medium leading-[1.4] whitespace-pre-line text-[26px] max-desktop:text-[23px]"
             >
                 {{ phrase.text }}
             </p>
             <p
-                v-if="showReading || state.preferences.pinyin"
+                v-if="showReading || (!hideAids && state.preferences.pinyin)"
                 class="mt-2 font-medium"
             >
                 {{ phrase.pinyin }}
             </p>
             <p
-                v-if="showMeaning || state.preferences.translations"
+                v-if="showMeaning || (!hideAids && state.preferences.translations)"
                 class="text-muted mt-1.5"
             >
-                {{ phrase.meaning }}
+                <LearningGloss :text="phrase.meaning" />
             </p>
         </div>
         <LearningSpeak

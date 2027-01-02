@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { getWords } from "#shared/utils/learning";
-import { lessonPath, reviewPath } from "#shared/data/routes";
+import { lessonPath, lessonUrl, reviewPath } from "#shared/data/routes";
+import { chapterById } from "#shared/data/course";
 
 const { state, progress, ready } = useLearning();
 const favorites = computed(() => getWords(state.value.favorites.slice(0, 3)));
-const returning = computed(() => progress.value.total || state.value.favorites.length || Object.keys(state.value.lesson.answers).length);
+const returning = computed(() => progress.value.total || state.value.favorites.length || Object.keys(state.value.lessons).length > 1);
+const current = computed(() => chapterById[state.value.currentLesson]!);
+const courseStarted = computed(() => current.value.id !== "ordering-a-drink" && !!state.value.lessons[current.value.id]);
 </script>
 
 <template>
@@ -18,7 +21,7 @@ const returning = computed(() => progress.value.total || state.value.favorites.l
     <div v-else>
         <StudioHeading
             :title="returning ? 'Welcome back.' : 'Welcome to Hello'"
-            subtitle="Mandarin · Beginner"
+            :subtitle="'Mandarin · ' + current.level[0]!.toUpperCase() + current.level.slice(1)"
             show-guide
         />
         <div class="grid gap-6 max-[1025px]:gap-5">
@@ -102,13 +105,22 @@ const returning = computed(() => progress.value.total || state.value.favorites.l
                     class="size-6 shrink-0"
                 />
                 <div>
-                    <strong class="text-sm font-semibold">{{ progress.finished ? 'First lesson complete' : 'Learn at your own pace' }}</strong>
+                    <strong class="text-sm font-semibold">{{ courseStarted ? current.title : progress.finished ? 'Café lesson complete' : 'Learn at your own pace' }}</strong>
                     <p class="text-caption text-muted">
-                        {{ progress.finished ? 'Ordering a drink' : 'Pick up where you left off in this browser.' }}
+                        {{ courseStarted ? current.goal : progress.finished ? 'Ordering a drink' : 'Pick up where you left off in this browser.' }}
                     </p>
                 </div>
                 <UButton
-                    v-if="progress.finished"
+                    v-if="courseStarted"
+                    :to="lessonUrl(current.id)"
+                    variant="ghost"
+                    size="sm"
+                    trailing-icon="i-lucide-chevron-right"
+                >
+                    Resume
+                </UButton>
+                <UButton
+                    v-else-if="progress.finished"
                     :to="reviewPath"
                     variant="ghost"
                     size="sm"

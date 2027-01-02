@@ -1,18 +1,18 @@
 # Hello project guide
 
-Hello is a free, self-paced language learning studio. The first build teaches a complete beginner how to order a drink in Mandarin using Simplified Chinese and English explanations. The learner can leave halfway through an exercise and return to the same work in the same browser.
+Hello is a free, self-paced Mandarin learning studio. A learner can start with 你好, study an everyday conversation, leave in the middle of an exercise and return to the same work in the same browser. The interface uses English and the course teaches Simplified Chinese.
 
-**Current state** · The responsive first build is implemented locally on `feature/revamp-2026`. The broader Foundations and beginner course is planned. GitHub Pages deployment is configured for `master` and still needs live verification.
+**Implemented locally** · The three-level course includes 6 Foundations activities, 88 practical lessons, 3 final tasks, 88 rules and 350 vocabulary entries. The [course map](course-map.md) connects each objective to the teaching examples and checks. [Worked examples](lesson-examples.md) show how feedback and retries work.
 
-| Area | First build | Longer-term goal |
-| --- | --- | --- |
-| Navigation | Grouped command palette, view shortcuts and a collapsible Get Started checklist | Search across the expanded catalogue |
-| Course | **Ordering a drink**, seven activities, one rule and an optional quiz | Six Foundations activities, eight practical units, 24 practical lessons and a capstone |
-| Library | 13 terms in Drinks, Ordering and Questions | 300–350 reviewed entries across everyday topics |
-| Practice | Six café exercises, handwriting for 茶 (tea) and optional vocabulary recall | Practice by skill and category, broader writing coverage and adaptive review |
-| Languages | English instruction, Mandarin target language | Additional courses and instruction languages |
-| Progress | Local browser storage, resume, replay and **Skip seen content** | Course and skill history with compatible upgrades |
-| Audio | Browser Mandarin speech synthesis and optional local recording | Independently verified recordings for key contrasts and listening tasks |
+**Before release** · A Mandarin-fluent reviewer needs to check the authored material. Confirm rights for the 25 supplied spellings, test voices, microphones, Chinese input and drawing on physical devices, check lesson timing with learners and verify the published GitHub Pages site. The [verification record](verification.md) and [source register](sources.md#language-content-and-permissions) cover the remaining review.
+
+| Area | Current behavior |
+| --- | --- |
+| Learn | Meet Mandarin starts the recommended path. Each level has eight units. Ordering a drink remains available directly at Beginner 5.1. |
+| Library | Search by Chinese, English or pinyin. Filter words and phrases by family. Open an entry for examples, related senses and character practice. |
+| Practice | Select a topic and skill, try a dedicated tool or use Smart Review. |
+| Progress | Study in one browser profile. Track prior study, completed lessons, guided work and independent answers separately. |
+| Audio | Use a browser Mandarin voice or a reading alternative. Optional comparisons stay in memory. |
 
 ## Find the right document
 
@@ -22,6 +22,7 @@ Hello is a free, self-paced language learning studio. The first build teaches a 
 | [Visual design and interactions](design.md) | Changing layout, typography, themes, navigation, motion or the tutorial. Includes FigCraft references and current screenshots. |
 | [Mandarin curriculum and content](curriculum.md) | Writing a lesson, checking an answer, introducing a word or reviewing a source |
 | [Implementation](implementation.md) | Working on routes, Vue components, [styling and integrations](implementation.md#styling-and-integrations), local state, review, audio or character writing |
+| [Course map](course-map.md) and [worked examples](lesson-examples.md) | Matching objectives to activities, models, feedback and later recall |
 | [Development roadmap](roadmap.md) | Choosing the next milestone and checking the criteria for completion |
 | [Verification and deployment](verification.md) | Running the project, using Nuxt DevTools, checking a change or publishing the static site |
 | [Source documents](sources.md) | Tracing a decision back to the original plans, design files or research |
@@ -29,7 +30,7 @@ Hello is a free, self-paced language learning studio. The first build teaches a 
 ## Maintain these documents
 
 1. Begin here each time work resumes. Use the latest user decision for product intent and the current code and tests for observed behavior. If they diverge, describe the gap in the relevant document.
-2. Edit the section that owns the decision. Link to it from other pages. Keep the first-build inventory here short and update the roadmap when a milestone changes.
+2. Edit the section that owns the decision. Link to it from other pages. Keep the course inventory here short and update the roadmap when a milestone changes.
 3. Mark work as **implemented**, **approved target** or **proposal**. A prototype can illustrate a future feature. A passing local check covers the tested build and environment.
 4. When adding content, preserve stable IDs and update the source record, activity references and validation. When changing storage, document compatibility with earlier records and test a previously saved session.
 5. Update screenshots when the corresponding visual state changes. Record the exact checks run, the device or browser used and any outstanding verification in [Verification and deployment](verification.md).

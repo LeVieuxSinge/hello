@@ -1,21 +1,28 @@
 <script setup lang="ts">
-import { activities } from "#shared/data/mandarin";
-import { lessonPath } from "#shared/data/routes";
-import { activityStatus, skipTo } from "#shared/utils/learning";
+import { activities, lesson } from "#shared/data/mandarin";
+import { lessonUrl } from "#shared/data/routes";
+import { activityStatus, skipActivities } from "#shared/utils/learning";
 
+const props = defineProps<{ lessonId?: string; steps?: { id: string; title: string }[] }>();
+const emit = defineEmits<{ selected: [id: string] }>();
+const lessonId = computed(() => props.lessonId ?? lesson.id);
+const steps = computed(() => props.steps ?? activities);
 const { state, update } = useLearning();
 const open = shallowRef(false);
 const selected = shallowRef("");
-const next = computed(() => activities.findIndex(item => item.id === selected.value));
-const skipped = computed(() => activities.slice(0, Math.max(0, next.value))
-    .filter(item => !state.value.lesson.completed.includes(item.id) && !state.value.lesson.previous.includes(item.id)));
+const next = computed(() => steps.value.findIndex(item => item.id === selected.value));
+const skipped = computed(() => steps.value.slice(0, Math.max(0, next.value))
+    .filter(item => activityStatus(state.value, item.id, lessonId.value) === "Ready"));
 
 function select() {
     const id = selected.value;
     if (!id) return;
-    update(record => skipTo(record, id));
+    const target = lessonId.value;
+    const ids = steps.value.map(item => item.id);
+    update(record => skipActivities(record, target, ids, id));
     open.value = false;
-    navigateTo({ path: lessonPath, query: { activity: id } });
+    emit("selected", id);
+    navigateTo({ path: lessonUrl(target), query: { activity: id } });
 }
 </script>
 
@@ -42,7 +49,7 @@ function select() {
                 aria-label="Starting activity"
             >
                 <label
-                    v-for="(item, i) in activities"
+                    v-for="(item, i) in steps"
                     :key="item.id"
                     class="grid cursor-pointer grid-cols-[18px_1fr_auto] items-center gap-2.5 rounded-sm border border-default p-3 has-checked:border-primary has-checked:bg-jade-soft max-[501px]:grid-cols-[18px_1fr] max-[501px]:gap-x-3 max-[501px]:gap-y-0.5"
                 >
@@ -54,7 +61,7 @@ function select() {
                         :value="item.id"
                     >
                     <span class="font-medium">{{ i + 1 }}. {{ item.title }}</span>
-                    <span class="text-muted text-caption max-[501px]:col-start-2">{{ activityStatus(state, item.id) }}</span>
+                    <span class="text-muted text-caption max-[501px]:col-start-2">{{ activityStatus(state, item.id, lessonId) }}</span>
                 </label>
             </div>
             <p

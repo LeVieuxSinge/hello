@@ -19,7 +19,7 @@ const emit = defineEmits<{ answer: [value: Answer] }>();
                 show-reading
             />
             <p class="text-muted mt-3">
-                Nǐ means “you”, xiǎng hē means “want to drink”, and shénme means “what”.
+                <LearningGloss text="Nǐ means “you”, xiǎng hē means “want to drink”, and shénme means “what”." />
             </p>
         </div>
         <LearningChoice

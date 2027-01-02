@@ -18,6 +18,8 @@ export const readingSettings = [
 ] as const;
 
 export const tools: PracticeTool[] = [
+    { id: "meeting-time", name: "Listening & writing", description: "Confirm a meeting time", icon: "i-lucide-clock", color: "jade" },
+    { id: "cafe-order", name: "Handwriting & typing", description: "Write a café order", icon: "i-lucide-coffee", color: "clay" },
     { id: "pronunciation", name: "Pronunciation", description: "Pinyin & tones", icon: "i-lucide-volume-2", color: "jade" },
     { id: "characters", name: "Characters", description: "Stroke order & writing", icon: "i-lucide-pen-tool", color: "clay" },
     { id: "vocabulary", name: "Vocabulary", description: "Recall & flashcards", icon: "i-lucide-book", color: "violet" },

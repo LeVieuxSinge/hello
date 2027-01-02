@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { en } from "@nuxt/ui/locale";
 
-const { state, temporary } = provideLearning();
+const { state, temporary, saving } = provideLearning();
 providePronunciation(state);
 const route = useRoute();
 const scrollArea = useTemplateRef("workspace");
@@ -25,6 +25,7 @@ watch(() => route.path, () => {
                     <StudioMobileHeader />
                     <main
                         id="main"
+                        :aria-busy="saving"
                         class="mx-auto max-w-[1204px] px-7.5 pt-7 pb-8 outline-none max-[1061px]:px-5.5 max-desktop:rounded-[22px] max-desktop:border max-desktop:border-default max-desktop:bg-panel max-desktop:px-2.75 max-desktop:pt-4.5 max-desktop:pb-5 max-desktop:shadow-panel"
                         tabindex="-1"
                     >

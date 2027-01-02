@@ -26,7 +26,7 @@ const selected = shallowRef(0);
             </div>
         </div>
         <p class="text-muted">
-            “One” sounds like yī on its own. Before a steady high tone like bēi, the word for cup, it takes a falling tone and sounds like yì.
+            <LearningGloss text="“One” sounds like yī on its own. Before a steady high tone like bēi, the word for cup, it takes a falling tone and sounds like yì." />
         </p>
         <div class="flex flex-wrap items-center gap-3">
             <UButton
